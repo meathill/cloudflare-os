@@ -1335,6 +1335,8 @@ export function searchCommands(table: ApiTable, query: string, limit = 5): Searc
     const hopWords = segments.filter((segment) => !segment.startsWith("<")).join(" ");
     const around = new Set(searchTerms(`${hopWords} ${node} ${firstSentence(table.nodes[node].doc)}`));
     for (const [name, command] of Object.entries(table.nodes[node].commands)) {
+      // 删除账号内容与移除工作区连接是不同操作，前者只匹配明确提及内容的查询。
+      if (command.method === "deleteUserGatekeeperContent" && !terms.includes("content")) continue;
       const own = new Set(searchTerms(`${name} ${command.method}`));
       const said = new Set(searchTerms(firstSentence(command.doc)));
       const argued = [...argumentWords(table, command, terms)];

@@ -130,7 +130,7 @@ it.each([
     await clickHookSwitch(TITLE)
 
     expect(addToast).toHaveBeenCalledExactlyOnceWith({
-      title: `Failed to ${done === 'enabled' ? 'enable' : 'disable'} hook`, description, variant: 'error',
+      title: `${done === 'enabled' ? '启用' : '禁用'}钩子失败`, description, variant: 'error',
     })
     expect(isOn()).toBe(enabled)
   })
@@ -382,7 +382,7 @@ it('cancels an in-flight edit lookup when Connect resource opens the Add dialog'
   await renderConnections(overseer as never, { gadget })
   const editButton = document.querySelector<HTMLButtonElement>('button[aria-label="Edit connection"]')!
   const addButton = [...document.querySelectorAll<HTMLButtonElement>('button')]
-    .find(b => b.textContent?.trim() === 'Connect resource')!
+    .find(b => b.textContent?.trim() === '连接资源')!
 
   // Start edit lookup, then open Add before the lookup settles.
   await act(async () => { editButton.click() })
@@ -564,9 +564,9 @@ it('unbinds the admin connection from the gadget by name when its binding is del
     await act(async () => { (button as HTMLElement).click() })
   }
 
-  await click(document.querySelector('button[aria-label="Delete connection"]') ?? undefined)
-  expect(document.body.textContent).toContain('The binding ADMIN will be removed from this gadget.')
-  await click([...document.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Delete'))
+  await click(document.querySelector('button[aria-label="删除连接"]') ?? undefined)
+  expect(document.body.textContent).toContain('绑定 ADMIN 将从此应用中移除。')
+  await click([...document.querySelectorAll('button')].find(b => b.textContent?.trim() === '删除'))
   expect(unbind).toHaveBeenCalledExactlyOnceWith('ADMIN')
   expect(removed).toEqual([])
 })

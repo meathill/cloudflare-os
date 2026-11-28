@@ -1567,7 +1567,7 @@ export function makeOverseerStorage(storage: DurableObjectStorage) {
       version: 0,
 
       // The workspace title. (Each chat, gatekeeper, and gadget has its own title, elsewhere.)
-      title: "Untitled Workspace",
+      title: "未命名工作区",
 
       // How to draw the workspace's icon (WorkspaceMetadata.look), as someone set it. Absent until
       // someone does.

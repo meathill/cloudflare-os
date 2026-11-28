@@ -50,6 +50,11 @@
       "bucket_name": "gadgets-feedback-images"
     }
   ],
+  "send_email": [
+    {
+      "name": "INVITE_EMAIL"
+    }
+  ],
   "worker_loaders": [
     {
       "binding": "LOADER"
@@ -95,6 +100,12 @@
     },
     {
       "tag": "v5",
+      "new_sqlite_classes": [
+        "EmailOtp"
+      ]
+    },
+    {
+      "tag": "v6",
       "new_sqlite_classes": [
         "FeedbackReportsDurableObject"
       ]

@@ -45,11 +45,11 @@ let root: Root | undefined
 let container: HTMLElement | undefined
 let previousViewport: { width: number, height: number } | undefined
 
-const countButton = (count = 2) => page.getByRole('button', { name: new RegExp(`^${count} gadgets`) })
+const countButton = (count = 2) => page.getByRole('button', { name: new RegExp(`^${count} 个应用`) })
 // Every test works on the dialog's Advanced page, where links other than the viewer's default
 // link live, so the dialog is named for it.
-const dialog = () => page.getByRole('dialog', { name: 'Advanced' })
-const openAdvanced = () => userEvent.click(page.getByRole('button', { name: 'Advanced settings', exact: true }))
+const dialog = () => page.getByRole('dialog', { name: '高级' })
+const openAdvanced = () => userEvent.click(page.getByRole('button', { name: '高级设置', exact: true }))
 
 // Importing Playwright's CDP augmentation would add Node globals to the browser TS project.
 const sendCdp = async (method: string, params: object) => {
@@ -140,10 +140,10 @@ it('keeps the protected-resources pill readable in a narrow viewport', async () 
   previousViewport = { width: window.innerWidth, height: window.innerHeight }
   await page.viewport(320, 640)
   renderModal(FROZEN_LINK, true, {}, [CRM_REQUIREMENT])
-  const pill = page.getByRole('button', { name: /Protected resources/ })
+  const pill = page.getByRole('button', { name: /受保护的资源/ })
   await expect.element(pill).toBeVisible()
 
-  const label = page.getByText('Protected resources', { exact: true }).element() as HTMLElement
+  const label = page.getByText('受保护的资源', { exact: true }).element() as HTMLElement
   expect(label.clientWidth).toBeGreaterThan(0)
   expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
   for (const icon of pill.element().querySelectorAll('svg')) {
@@ -151,7 +151,7 @@ it('keeps the protected-resources pill readable in a narrow viewport', async () 
   }
   // The footer reflows rather than pushing anything out of the dialog.
   const dialogBox = page.getByRole('dialog').element().getBoundingClientRect()
-  for (const control of [pill, page.getByRole('button', { name: 'Copy link' })]) {
+  for (const control of [pill, page.getByRole('button', { name: '复制链接' })]) {
     const box = control.element().getBoundingClientRect()
     expect(box.left).toBeGreaterThanOrEqual(dialogBox.left)
     expect(box.right).toBeLessThanOrEqual(dialogBox.right)
@@ -160,8 +160,8 @@ it('keeps the protected-resources pill readable in a narrow viewport', async () 
 
 it('moves focus into a dialog page and back to the button that opened it', async () => {
   renderModal(FROZEN_LINK, true, {}, [CRM_REQUIREMENT])
-  const back = page.getByRole('button', { name: 'Back to sharing' })
-  for (const name of ['Advanced settings', /Protected resources/]) {
+  const back = page.getByRole('button', { name: '返回分享' })
+  for (const name of ['高级设置', /受保护的资源/]) {
     const opener = page.getByRole('button', { name })
     await expect.element(opener).toBeVisible()
     ;(opener.element() as HTMLElement).focus()
@@ -177,11 +177,11 @@ it('moves focus into the snapshot page and back to its card', async () => {
     linkId: 'link-view', created: new Date(), createdBy: OWNER, role: 'use', gadgetId: 0, mode: 'view',
   }
   renderModal(viewLink, true, {}, [], { target: { kind: 'gadget', gadgetId: 0, urlId: 'url-0', title: 'Packing list' } })
-  const card = page.getByRole('button', { name: /Viewers can see a snapshot/ })
+  const card = page.getByRole('button', { name: /查看者可以看到快照/ })
   await expect.element(card).toBeVisible()
   ;(card.element() as HTMLElement).focus()
   await userEvent.keyboard('{Enter}')
-  await expect.element(page.getByRole('button', { name: 'Back to sharing' })).toHaveFocus()
+  await expect.element(page.getByRole('button', { name: '返回分享' })).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   await expect.element(card).toHaveFocus()
 })
@@ -201,9 +201,9 @@ it('covers the window with the full-screen preview, keeps focus inside it, and p
   previousViewport = { width: window.innerWidth, height: window.innerHeight }
   await page.viewport(1280, 800)
   renderModal(viewLink, true, {}, [], { target: { kind: 'gadget', gadgetId: 0, urlId: 'url-0', title: 'Packing list' }, snapshot })
-  await userEvent.click(page.getByRole('button', { name: /Viewers can see a snapshot/ }))
-  await userEvent.click(page.getByRole('button', { name: 'Enter full screen' }))
-  const overlay = page.getByRole('dialog', { name: 'Snapshot full screen' })
+  await userEvent.click(page.getByRole('button', { name: /查看者可以看到快照/ }))
+  await userEvent.click(page.getByRole('button', { name: '进入全屏' }))
+  const overlay = page.getByRole('dialog', { name: '快照全屏' })
   await expect.element(overlay).toHaveFocus()
   const box = overlay.element().getBoundingClientRect()
   expect([box.left, box.top, box.width, box.height]).toEqual([0, 0, 1280, 800])
@@ -212,10 +212,10 @@ it('covers the window with the full-screen preview, keeps focus inside it, and p
     await userEvent.keyboard('{Tab}')
     expect(overlay.element().contains(document.activeElement)).toBe(true)
   }
-  await userEvent.click(page.getByRole('button', { name: 'Exit full screen' }))
-  await expect.element(page.getByRole('button', { name: 'Enter full screen' })).toHaveFocus()
-  await expect.element(page.getByRole('button', { name: 'Ask agent to fix' })).toBeVisible()
-  const dialogBox = page.getByRole('dialog', { name: 'Snapshot' }).element().getBoundingClientRect()
+  await userEvent.click(page.getByRole('button', { name: '退出全屏' }))
+  await expect.element(page.getByRole('button', { name: '进入全屏' })).toHaveFocus()
+  await expect.element(page.getByRole('button', { name: '让智能体修复' })).toBeVisible()
+  const dialogBox = page.getByRole('dialog', { name: '快照' }).element().getBoundingClientRect()
   expect(dialogBox.left + dialogBox.width / 2).toBe(640)
 })
 
@@ -223,7 +223,7 @@ const confirmPanel = (title: string) => page.getByRole('group', { name: `Delete 
 const confirmButton = (title: string) => confirmPanel(title).getByRole('button', { name: 'Delete', exact: true })
 
 const openResources = async () => {
-  const pill = page.getByRole('button', { name: /Protected resources/ })
+  const pill = page.getByRole('button', { name: /受保护的资源/ })
   await expect.element(pill).toBeVisible()
   ;(pill.element() as HTMLElement).focus()
   await userEvent.keyboard('{Enter}')
@@ -256,7 +256,7 @@ it('confirms a deletion in its row and hands focus on through the list', async (
   await userEvent.keyboard('{Escape}')
   await expect.element(confirmPanel('Q3 planning')).not.toBeInTheDocument()
   await expect.element(deleteDoc).toHaveFocus()
-  await expect.element(page.getByRole('heading', { name: 'Protected resources' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: '受保护的资源' })).toBeVisible()
 
   // Deleting hands focus to the next row, and deleting the last row to the people field.
   await pressDelete('Q3 planning')
@@ -358,8 +358,8 @@ it('offers to check again when the check after deleting a chat in the way fails'
   await userEvent.click(page.getByRole('button', { name: 'Delete New research' }))
   await userEvent.click(page.getByRole('button', { name: 'Delete chat' }))
 
-  await expect.element(page.getByText('Couldn’t check which chats use this connection.')).toBeVisible()
-  await expect.element(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect.element(page.getByText('无法检查哪些对话使用了此连接。')).toBeVisible()
+  await expect.element(page.getByRole('button', { name: '重试' })).toBeVisible()
   await expect.element(confirmButton('Q3 planning')).not.toBeInTheDocument()
 })
 
@@ -398,10 +398,10 @@ it('offers to check the chats again when the check fails', async () => {
   })
   await openResources()
   await userEvent.click(page.getByRole('button', { name: 'Delete Q3 planning from workspace' }))
-  await expect.element(confirmPanel('Q3 planning')).toHaveAccessibleDescription('Couldn’t check which chats use this connection.')
+  await expect.element(confirmPanel('Q3 planning')).toHaveAccessibleDescription('无法检查哪些对话使用了此连接。')
   await expect.element(confirmButton('Q3 planning')).not.toBeInTheDocument()
   fail = false
-  await userEvent.click(confirmPanel('Q3 planning').getByRole('button', { name: 'Try again' }))
+  await userEvent.click(confirmPanel('Q3 planning').getByRole('button', { name: '重试' }))
   await expect.element(confirmButton('Q3 planning')).toBeEnabled()
 })
 
@@ -420,7 +420,7 @@ it('holds the confirmation open while a deletion is in flight', async () => {
   // Neither the row nor the sharing dialog closes underneath the deletion.
   await userEvent.keyboard('{Escape}')
   await expect.element(confirmPanel('Q3 planning')).toBeVisible()
-  await expect.element(page.getByRole('heading', { name: 'Protected resources' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: '受保护的资源' })).toBeVisible()
   removal.resolve()
 
   await expect.element(page.getByText('Connection deleted.')).toBeVisible()
@@ -434,7 +434,7 @@ it('leaves focus where the user moved it while a deletion was in flight', async 
   await openResources()
   await pressDelete('Q3 planning')
   await userEvent.click(confirmButton('Q3 planning'))
-  const close = page.getByRole('button', { name: 'Close' })
+  const close = page.getByRole('button', { name: '关闭' })
   ;(close.element() as HTMLElement).focus()
   removal.resolve()
 
@@ -456,7 +456,7 @@ it('keeps an in-flight deletion in its row when refreshing the resources fails',
   await pressDelete('Q3 planning')
   await userEvent.click(confirmButton('Q3 planning'))
   window.dispatchEvent(new Event('focus'))
-  await expect.element(page.getByText('Couldn’t check which resources recipients will be asked to verify.')).toBeVisible()
+  await expect.element(page.getByText('无法检查接收者需要验证哪些资源。')).toBeVisible()
   // The other rows give way to the notice; the deleting one stays, busy.
   await expect.element(page.getByRole('button', { name: 'Delete Pipeline dashboard from workspace' })).not.toBeInTheDocument()
   await expect.element(confirmPanel('Q3 planning').getByRole('button', { name: 'Deleting...' })).toBeDisabled()
@@ -479,12 +479,12 @@ it('moves focus to Back to sharing when Cancel collapses the only row a failed r
   await openResources()
   await pressDelete('Q3 planning')
   window.dispatchEvent(new Event('focus'))
-  await expect.element(page.getByText('Couldn’t check which resources recipients will be asked to verify.')).toBeVisible()
+  await expect.element(page.getByText('无法检查接收者需要验证哪些资源。')).toBeVisible()
 
   ;(confirmPanel('Q3 planning').getByRole('button', { name: 'Cancel' }).element() as HTMLElement).focus()
   await userEvent.keyboard('{Enter}')
   await expect.element(confirmPanel('Q3 planning')).not.toBeInTheDocument()
-  await expect.element(page.getByRole('button', { name: 'Back to sharing' })).toHaveFocus()
+  await expect.element(page.getByRole('button', { name: '返回分享' })).toHaveFocus()
 })
 
 it('keeps the row the user moved to in view when the chat lookup of another finishes', async () => {
@@ -514,7 +514,7 @@ it('keeps the row the user moved to in view when the chat lookup of another fini
 it('stays on the sharing view when a refresh lists a connection after the last was deleted', async () => {
   const requirements = [CRM_REQUIREMENT]
   renderModal(FROZEN_LINK, true, {}, requirements)
-  const pill = page.getByRole('button', { name: /Protected resources/ })
+  const pill = page.getByRole('button', { name: /受保护的资源/ })
   await openResources()
   await pressDelete('Pipeline dashboard')
   await userEvent.click(confirmButton('Pipeline dashboard'))
@@ -534,12 +534,12 @@ it('stays on the sharing view when a refresh lists a connection after the last w
 
 it.each(['click', 'touch'] as const)('shows why an ambient connection can’t be deleted on %s', async (method) => {
   renderModal(FROZEN_LINK, true, {}, [AMBIENT_CRM_REQUIREMENT])
-  const pill = page.getByRole('button', { name: /Protected resources/ })
+  const pill = page.getByRole('button', { name: /受保护的资源/ })
   await expect.element(pill).toBeVisible()
   await userEvent.click(pill)
   const ambient = page.getByRole('button', { name: 'Pipeline dashboard can’t be deleted' })
   await expect.element(ambient).toBeVisible()
-  await userEvent.hover(page.getByRole('heading', { name: 'Protected resources' }))
+  await userEvent.hover(page.getByRole('heading', { name: '受保护的资源' }))
   const activate = (element: Element) => method === 'touch' ? touch(element) : userEvent.click(element)
 
   await activate(ambient.element())
@@ -576,18 +576,18 @@ const touch = async (element: Element) => {
 
 it('keeps the access menus in the dialog’s accessibility tree and above it', async () => {
   renderModal()
-  await userEvent.click(page.getByRole('button', { name: 'Anyone with your link: Requires invite' }))
-  await expectReachableMenuItem('menuitemradio', 'Can join')
+  await userEvent.click(page.getByRole('button', { name: '拥有你的链接的任何人：需要邀请' }))
+  await expectReachableMenuItem('menuitemradio', '可加入')
 
-  await userEvent.click(page.getByRole('button', { name: 'Bea: Member' }))
-  await expectReachableMenuItem('menuitem', 'Remove Bea')
+  await userEvent.click(page.getByRole('button', { name: 'Bea: 成员' }))
+  await expectReachableMenuItem('menuitem', '移除 Bea')
   // The dialog survives the menu's Escape.
   await expect.element(page.getByRole('dialog')).toBeVisible()
 })
 
 it('puts a warning card exactly the size of the link row in its place once links are off', async () => {
   renderModal()
-  const linkTitle = page.getByText('Anyone with your link')
+  const linkTitle = page.getByText('拥有你的链接的任何人')
   await expect.element(linkTitle).toBeVisible()
   const linkRow = linkTitle.element().closest('.group')!
   const rowHeight = linkRow.getBoundingClientRect().height
@@ -595,9 +595,9 @@ it('puts a warning card exactly the size of the link row in its place once links
   container!.remove()
 
   renderModal(FROZEN_LINK, true, { containsRestrictedData: true, ownerInvitesOnly: true })
-  const card = page.getByRole('note', { name: 'Share links are off' })
+  const card = page.getByRole('note', { name: '分享链接已关闭' })
   await expect.element(card).toBeVisible()
-  expect(page.getByText('Anyone with your link').query()).toBeNull()
+  expect(page.getByText('拥有你的链接的任何人').query()).toBeNull()
   // To the nearest pixel: fractional heights can round apart, but a second line added 4px.
   expect(card.element().getBoundingClientRect().height).toBeCloseTo(rowHeight, 0)
 })
@@ -606,7 +606,7 @@ it("shows a link's gadgets above the dialog when its label is hovered", async ()
   renderModal()
   await openAdvanced()
 
-  await userEvent.hover(page.getByText('2 gadgets · Cannot edit'))
+  await userEvent.hover(page.getByText('2 个应用 · 不可编辑'))
   const title = page.getByText('Packing list')
   await expect.element(title).toBeVisible()
 
@@ -648,7 +648,7 @@ it.each(['click', 'touch'] as const)('toggles the gadget list with %s and dismis
   renderModal()
   await openAdvanced()
   await expect.element(countButton()).toBeVisible()
-  const heading = page.getByRole('heading', { name: 'Advanced' })
+  const heading = page.getByRole('heading', { name: '高级' })
   await userEvent.hover(heading)
   await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
   const activate = (element: Element) => method === 'touch' ? touch(element) : userEvent.click(element)

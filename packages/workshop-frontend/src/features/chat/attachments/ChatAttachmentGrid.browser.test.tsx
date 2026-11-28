@@ -83,10 +83,10 @@ const mount = async (
 
 it("draws a PDF's pages with selectable text", async () => {
   await mount([ref("report.pdf", "application/pdf")], { "report.pdf": buildPdf("Quarterly report") });
-  await userEvent.click(page.getByRole("button", { name: "Preview report.pdf" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 report.pdf" }));
 
   await expect.element(page.getByRole("dialog")).toBeVisible();
-  await expect.element(page.getByRole("group", { name: "Page 1" })).toBeVisible();
+  await expect.element(page.getByRole("group", { name: "第 1 页" })).toBeVisible();
   await expect.element(page.getByText("Quarterly report")).toBeInTheDocument();
   const canvas = document.querySelector<HTMLCanvasElement>("[role=group] canvas")!;
   const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -97,9 +97,9 @@ it("draws a PDF's pages with selectable text", async () => {
 it("draws a page of an absurd shape within what a browser's canvas can hold", async () => {
   // One unit wide and a hundred thousand tall: drawn to scale it would be ninety million pixels high.
   await mount([ref("tall.pdf", "application/pdf")], { "tall.pdf": buildPdf("x", "0 0 1 100000") });
-  await userEvent.click(page.getByRole("button", { name: "Preview tall.pdf" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 tall.pdf" }));
 
-  const sheet = page.getByRole("group", { name: "Page 1" });
+  const sheet = page.getByRole("group", { name: "第 1 页" });
   await expect.poll(() => sheet.element().querySelector("canvas")?.height ?? 0).toBeGreaterThan(0);
   const canvas = sheet.element().querySelector("canvas")!;
   expect(canvas.height).toBeLessThanOrEqual(8192);
@@ -130,7 +130,7 @@ it("shows a glimpse of a file's content on its card", async () => {
     },
   );
   // Thumbnails are decoration to assistive tech, so they are read from the DOM, not by role.
-  const card = (name: string) => page.getByRole("button", { name: `Preview ${name}` }).element().parentElement!;
+  const card = (name: string) => page.getByRole("button", { name: `预览 ${name}` }).element().parentElement!;
   await expect.poll(() => card("people.csv").textContent).toContain("Jane,Platform");
   await expect.poll(() => card("plan.docx").textContent).toContain("Launch plan");
   await expect.poll(() => card("deck.pptx").textContent).toContain("Kickoff");
@@ -142,7 +142,7 @@ it("shows a glimpse of a file's content on its card", async () => {
 it("shimmers a card while its thumbnail is made, and shows the file's name if none can be", async () => {
   const { promise, reject } = Promise.withResolvers<Uint8Array>();
   const loadContent = await mount([ref("plan.docx", "application/octet-stream")], { "plan.docx": promise });
-  const card = () => page.getByRole("button", { name: "Preview plan.docx" }).element().parentElement!;
+  const card = () => page.getByRole("button", { name: "预览 plan.docx" }).element().parentElement!;
   await expect.poll(() => loadContent.mock.calls.length).toBe(1);
   expect(card().textContent).not.toContain("plan.docx");
   await act(async () => reject(new Error("offline")));
@@ -168,14 +168,14 @@ it("steps through a message's attachments with the arrow keys and closes on Esca
     ],
     { "people.csv": encoder.encode('name,team\n"Doe, Jane",Platform\n'), "plan.docx": docx, "budget.xlsx": xlsx },
   );
-  const card = page.getByRole("button", { name: "Preview people.csv" });
+  const card = page.getByRole("button", { name: "预览 people.csv" });
   await userEvent.click(card);
   await expect.element(page.getByRole("cell", { name: "Doe, Jane" })).toBeVisible();
-  await expect.element(page.getByText("1 of 3")).toBeVisible();
+  await expect.element(page.getByText("1 / 3")).toBeVisible();
 
   // Alt+Right is the browser's forward, not the next attachment.
   await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
-  await expect.element(page.getByText("1 of 3")).toBeVisible();
+  await expect.element(page.getByText("1 / 3")).toBeVisible();
 
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(page.getByRole("heading", { name: "Launch plan" })).toBeVisible();
@@ -195,7 +195,7 @@ it("shows an SVG from a data URL, which has no origin to run its script as if op
   await mount([ref("logo.svg", "image/svg+xml")], { "logo.svg": encoder.encode(svg) });
   // Its card's thumbnail too.
   await expect.poll(() => host!.querySelector("img")?.getAttribute("src") ?? "").toMatch(/^data:image\/svg\+xml;base64,/);
-  await userEvent.click(page.getByRole("button", { name: "Preview logo.svg" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 logo.svg" }));
   const image = page.getByRole("dialog").getByRole("img", { name: "logo.svg" });
   await expect.poll(() => image.element().getAttribute("src") ?? "").toMatch(/^data:image\/svg\+xml;base64,/);
 });
@@ -205,18 +205,18 @@ it("keeps focus in the viewer when its next button reaches the last attachment",
     [ref("a.txt", "text/plain"), ref("b.txt", "text/plain")],
     { "a.txt": encoder.encode("first"), "b.txt": encoder.encode("second") },
   );
-  await userEvent.click(page.getByRole("button", { name: "Preview a.txt" }));
-  await userEvent.click(page.getByRole("button", { name: "Next attachment" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 a.txt" }));
+  await userEvent.click(page.getByRole("button", { name: "下一个附件" }));
   await expect.element(page.getByText("second")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Previous attachment" })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "上一个附件" })).toHaveFocus();
 });
 
 it("offers a download, without fetching the file, when its type has no preview", async () => {
   const loadContent = await mount([ref("bundle.zip", "application/zip")], {});
-  await userEvent.click(page.getByRole("button", { name: "Preview bundle.zip" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 bundle.zip" }));
 
-  await expect.element(page.getByText("There’s no preview for this kind of file.")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Download" }).first()).toBeVisible();
+  await expect.element(page.getByText("此类文件暂不支持预览。")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "下载" }).first()).toBeVisible();
   expect(loadContent).not.toHaveBeenCalled();
 });
 
@@ -225,7 +225,7 @@ it("shows an untyped file as text when that is what it holds", async () => {
     [ref("Dockerfile", "application/octet-stream")],
     { Dockerfile: encoder.encode("FROM node:22\nRUN npm ci\n") },
   );
-  await userEvent.click(page.getByRole("button", { name: "Preview Dockerfile" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 Dockerfile" }));
   await expect.element(page.getByText("FROM node:22")).toBeVisible();
 });
 
@@ -235,16 +235,16 @@ it("says so when a file cannot be loaded or read, and retries on reopening", asy
     [ref("notes.md", "text/markdown"), ref("broken.docx", "application/octet-stream")],
     Object.assign(files, { "broken.docx": encoder.encode("not a package") }),
   );
-  await userEvent.click(page.getByRole("button", { name: "Preview notes.md" }));
-  await expect.element(page.getByText("This file couldn’t be previewed.")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "预览 notes.md" }));
+  await expect.element(page.getByText("无法预览此文件。")).toBeVisible();
 
   await userEvent.keyboard("{ArrowRight}");
-  await expect.element(page.getByText("This file couldn’t be previewed.")).toBeVisible();
-  await expect.element(page.getByText("2 of 2")).toBeVisible();
+  await expect.element(page.getByText("无法预览此文件。")).toBeVisible();
+  await expect.element(page.getByText("2 / 2")).toBeVisible();
 
   files["notes.md"] = encoder.encode("# Recovered\n");
   await userEvent.keyboard("{Escape}");
-  await userEvent.click(page.getByRole("button", { name: "Preview notes.md" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 notes.md" }));
   await expect.element(page.getByRole("heading", { name: "Recovered" })).toBeVisible();
   // Each card's thumbnail, each opening, and the retry: a card keeps no bytes once its thumbnail
   // is made, so the viewer reads the second file again.
@@ -262,8 +262,8 @@ it("fetches the image of a card whose message doesn't carry it", async () => {
 it("offers a file over 25 MB for download instead of fetching it to preview", async () => {
   const loadContent = await mount([ref("forecast.xlsx",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", undefined, 80 * 1024 * 1024)], {});
-  await userEvent.click(page.getByRole("button", { name: "Preview forecast.xlsx" }));
-  await expect.element(page.getByText("This file is too large to preview.")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "预览 forecast.xlsx" }));
+  await expect.element(page.getByText("此文件太大，无法预览。")).toBeVisible();
   expect(loadContent).not.toHaveBeenCalled();
 });
 
@@ -286,16 +286,16 @@ it("lets a download finish when the chat is left, and saves it once on coming ba
     { "forecast.xlsx": new Promise<Uint8Array>((settle) => { resolve = settle; }) });
   const saves = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   try {
-    await userEvent.click(page.getByRole("button", { name: "Preview forecast.xlsx" }));
-    await userEvent.click(page.getByRole("button", { name: "Download" }).last());
+    await userEvent.click(page.getByRole("button", { name: "预览 forecast.xlsx" }));
+    await userEvent.click(page.getByRole("button", { name: "下载" }).last());
     await act(async () => root!.unmount());
     host!.remove();
     expect(loadContent.mock.calls[0][1].aborted).toBe(false);
 
     // Back in the chat, its grid made anew, the download is still under way.
     const again = await mount(workbook, { "forecast.xlsx": new Promise<Uint8Array>(() => {}) });
-    await userEvent.click(page.getByRole("button", { name: "Preview forecast.xlsx" }));
-    const header = page.getByRole("button", { name: "Download" }).first();
+    await userEvent.click(page.getByRole("button", { name: "预览 forecast.xlsx" }));
+    const header = page.getByRole("button", { name: "下载" }).first();
     await expect.element(header).toHaveAttribute("aria-busy", "true");
     await userEvent.click(header, { force: true });
     expect(again).not.toHaveBeenCalled();
@@ -316,8 +316,8 @@ it("lets only a download's read finish when the chat is left", async () => {
   const first = await mount(photo, { "photo.png": new Promise<Uint8Array>((settle) => { resolve = settle; }) });
   const saves = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   try {
-    await userEvent.click(page.getByRole("button", { name: "Preview photo.png" }));
-    await userEvent.click(page.getByRole("button", { name: "Download" }));
+    await userEvent.click(page.getByRole("button", { name: "预览 photo.png" }));
+    await userEvent.click(page.getByRole("button", { name: "下载" }));
     await act(async () => root!.unmount());
     host!.remove();
     // The download shares the viewer's read, which goes on.
@@ -325,7 +325,7 @@ it("lets only a download's read finish when the chat is left", async () => {
     expect(first.mock.calls[0][1].aborted).toBe(false);
 
     const again = await mount(photo, { "photo.png": new Promise<Uint8Array>(() => {}) });
-    await userEvent.click(page.getByRole("button", { name: "Preview photo.png" }));
+    await userEvent.click(page.getByRole("button", { name: "预览 photo.png" }));
     await expect.poll(() => again.mock.calls.length).toBe(1);
     await act(async () => root!.unmount());
     root = undefined;
@@ -356,7 +356,7 @@ it("stops reading a file the viewer moves on from or closes on", async () => {
     [ref("a.png", "image/png", undefined, size), ref("b.png", "image/png", undefined, size)],
     { "a.png": new Promise(() => {}), "b.png": new Promise(() => {}) },
   );
-  await userEvent.click(page.getByRole("button", { name: "Preview a.png" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 a.png" }));
   await expect.poll(() => loadContent.mock.calls.length).toBe(1);
   const [, first] = loadContent.mock.calls[0];
 
@@ -379,9 +379,9 @@ it("saves a file once however often Download is pressed while it loads, even aft
   );
   const saves = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   try {
-    await userEvent.click(page.getByRole("button", { name: "Preview forecast.xlsx" }));
-    const header = page.getByRole("button", { name: "Download" }).first();
-    const body = page.getByRole("button", { name: "Download" }).last();
+    await userEvent.click(page.getByRole("button", { name: "预览 forecast.xlsx" }));
+    const header = page.getByRole("button", { name: "下载" }).first();
+    const body = page.getByRole("button", { name: "下载" }).last();
     await userEvent.click(body);
     // Both say it is under way, and pressing either again saves nothing more.
     await expect.element(header).toHaveAttribute("aria-busy", "true");
@@ -392,7 +392,7 @@ it("saves a file once however often Download is pressed while it loads, even aft
     // Closing the viewer leaves the download to finish, and reopened, it still shows it.
     await userEvent.keyboard("{Escape}");
     expect(loadContent.mock.calls[0][1].aborted).toBe(false);
-    await userEvent.click(page.getByRole("button", { name: "Preview forecast.xlsx" }));
+    await userEvent.click(page.getByRole("button", { name: "预览 forecast.xlsx" }));
     await expect.element(header).toHaveAttribute("aria-busy", "true");
     await userEvent.click(body, { force: true });
     expect(loadContent).toHaveBeenCalledOnce();

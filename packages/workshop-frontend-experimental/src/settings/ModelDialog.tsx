@@ -38,6 +38,8 @@ const KEY_PLACEHOLDER: Record<AiModelProvider, string> = {
   anthropic: 'sk-ant-…',
   openai: 'sk-…',
   google: 'AIza…',
+  'google-vertex': '',
+  'opencode-go': '',
   cloudflare: 'API token',
   ollama: 'Optional',
   'cloudflare-auto-router': '',

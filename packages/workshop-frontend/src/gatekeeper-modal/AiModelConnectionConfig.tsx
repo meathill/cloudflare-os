@@ -29,22 +29,22 @@ export function AiModelConnectionConfig({
     currentModelFallback && !knownModels.some(model => model.id === currentModelFallback.id),
   )
   const groups = [
-    { label: 'Language models', models: chatModels },
-    { label: 'Decision models', models: decisionModels },
+    { label: '语言模型', models: chatModels },
+    { label: '决策模型', models: decisionModels },
   ].filter(group => group.models.length > 0)
 
   return (
     <section className="grid gap-3">
       <ConnectionConfigField
-        label="Model"
-        description="Language models write text. Decision models answer questions with probabilities."
+        label="模型"
+        description="语言模型生成文本，决策模型通过概率回答问题。"
       >
         {emptyNote ? <p className="text-sm text-kumo-subtle">{emptyNote}</p> : (
           <Select
-            aria-label="Select an AI model"
+            aria-label="选择 AI 模型"
             className="w-full text-sm [&_button]:!h-9"
             container={selectContainer}
-            placeholder="Select an AI model"
+            placeholder="选择 AI 模型"
             // Null rather than undefined while the models load, which would leave the Select
             // uncontrolled, ignoring the model it is given once they have.
             value={selectedModelId ?? null}

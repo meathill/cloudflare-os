@@ -298,7 +298,7 @@ describe("announcing a compaction", () => {
 
 // The git-storage migration's conversion boundary is a user-attributed "changes" message the
 // user never actually wrote (see AiChatMessageBody.conversionBoundary), so it never displays:
-// its content still reaches the proposed-changes views and the "Pending changes" banner, whose
+// its content still reaches the proposed-changes views and the "待处理更改" banner, whose
 // discard-all is the affordance for discarding it.
 describe("conversion boundary display", () => {
   const USER = { type: "user", id: "alice@example.com", name: "Alice" } as const;

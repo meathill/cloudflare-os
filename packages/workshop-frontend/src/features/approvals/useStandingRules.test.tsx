@@ -73,7 +73,7 @@ async function mount() {
 
 describe('useStandingRules', () => {
   it('reports a read that landed, so the caller can retire its optimistic overlay', async () => {
-    // The chat shows "Always approve" as taken the moment it is clicked, and drops that overlay
+    // The chat shows "始终批准" as taken the moment it is clicked, and drops that overlay
     // once a read of the real list has replaced it. What `refresh` resolves to is the only thing
     // standing between the two.
     const harness = await mount()
@@ -105,7 +105,7 @@ describe('useStandingRules', () => {
 
   it('does not report a read that failed', async () => {
     // A failed read empties the list, so every rule would read as off. Retiring the overlay
-    // against that offers "Always approve" again for a rule the user has just enabled.
+    // against that offers "始终批准" again for a rule the user has just enabled.
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const harness = await mount()
     await harness.land(0, [])

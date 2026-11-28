@@ -145,6 +145,7 @@ async function connect(): Promise<RpcStub<PublicApi>> {
   Object.defineProperty(ctx, "exports", { value: Object.create(ctx.exports, {
     AdminSettings: { value: { getByName: () => ({
       ensureBundledBlueprintsInstalled: async () => true,
+      recordUserActivity: async () => {},
     }) } },
   }) });
   let deployment = { ...env, ADMINS: [], BLUEPRINTS: { get: async () => null } };

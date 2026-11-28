@@ -270,7 +270,7 @@ describe('focus', () => {
     onTestFinished(() => input.remove())
     await show(focusGadget(), undefined)
     await frame(0)
-    const iframe = page.getByTitle('Gadget UI')
+    const iframe = page.getByTitle('应用界面')
     const elsewhere = page.getByRole('textbox', { name: 'Elsewhere' })
 
     await userEvent.click(elsewhere)

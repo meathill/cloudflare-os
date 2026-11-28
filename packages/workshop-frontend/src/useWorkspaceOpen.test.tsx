@@ -10,6 +10,7 @@ import {
   AUTH_ERROR_CODES,
   createAuthError,
   createOpenWorkspaceError,
+  DEFAULT_SITE_NAME,
   OPEN_WORKSPACE_ERROR_CODES,
   type AuthenticatedApi,
   type WorkspaceMetadata,
@@ -172,12 +173,12 @@ describe('useWorkspaceOpen', () => {
     root = createRoot(container)
     await act(async () => root!.render(<WorkspaceProbe authenticatedApi={api(firstOverseer)} />))
     expect(container.textContent).toContain('Quarterly planning')
-    expect(document.title).toBe('Quarterly planning - Cloudflare OS')
+    expect(document.title).toBe(`Quarterly planning - ${DEFAULT_SITE_NAME}`)
 
     await act(async () => root!.render(<WorkspaceProbe authenticatedApi={api(deniedOverseer)} />))
-    expect(container.textContent).toContain("You don't have access to this workspace")
+    expect(container.textContent).toContain("你无权访问此工作区")
     expect(container.textContent).not.toContain('Quarterly planning')
-    expect(document.title).toBe('Cloudflare OS')
+    expect(document.title).toBe(DEFAULT_SITE_NAME)
     expect(firstSubscriptionDispose).toHaveBeenCalledOnce()
     expect(deniedOverseerDispose).toHaveBeenCalledOnce()
   })
@@ -195,9 +196,9 @@ describe('useWorkspaceOpen', () => {
     root = createRoot(container)
     await act(async () => root!.render(<WorkspaceProbe authenticatedApi={api(overseer)} />))
 
-    expect(container.textContent).toContain('Share links are turned off for this workspace')
+    expect(container.textContent).toContain('此工作区已关闭分享链接')
     expect(container.textContent)
-      .toContain('Ask the workspace owner to add you directly, then try again.')
+      .toContain('请联系工作区所有者直接添加你，然后重试。')
   })
 
   it('retries a reopen that fails on a live connection until it succeeds', async () => {
@@ -411,17 +412,17 @@ describe('useWorkspaceOpen', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const missing = api(failingOverseer(createOpenWorkspaceError(OPEN_WORKSPACE_ERROR_CODES.workspaceNotFound)))
       await render({ target: { workspace: 'e'.repeat(64) }, authenticatedApi: missing })
-      expect(container!.textContent).toContain('Workspace not found')
-      expect(container!.textContent).not.toContain('Try again')
+      expect(container!.textContent).toContain('未找到工作区')
+      expect(container!.textContent).not.toContain('重试')
 
       await render({ target: { workspace: 'e'.repeat(22) }, authenticatedApi: missing })
       expect(container!.textContent).toContain('Nothing found at this link')
-      expect(container!.textContent).toContain('Try again')
+      expect(container!.textContent).toContain('重试')
     })
 
     it.each([
       ['a url id that found nothing', createOpenWorkspaceError(OPEN_WORKSPACE_ERROR_CODES.workspaceNotFound), 'Nothing found at this link'],
-      ['a server that could not be asked', new Error('The lookup is unavailable.'), 'We couldn’t load this workspace'],
+      ['a server that could not be asked', new Error('The lookup is unavailable.'), '无法加载此工作区'],
     ])('tries %s again with the share key its address came with, and never after', async (_, failure, notice) => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const id = 'f'.repeat(64), urlId = 'f'.repeat(22)
@@ -434,7 +435,7 @@ describe('useWorkspaceOpen', () => {
       expect(window.location.hash).toBe('#share=k3y')
       expect(container!.textContent!.replaceAll("'", '’')).toContain(notice)
 
-      const tryAgain = [...container!.querySelectorAll('button')].find(button => button.textContent === 'Try again')!
+      const tryAgain = [...container!.querySelectorAll('button')].find(button => button.textContent === '重试')!
       await act(async () => tryAgain.click())
       expect(workspaceId).toBe(id)
       expect(window.location.hash).toBe('')
@@ -470,7 +471,7 @@ describe('useWorkspaceOpen', () => {
       const openWorkspace = vi.fn<(id: string, shareKey?: string) => RpcStub<Overseer>>(() =>
         failingOverseer(createOpenWorkspaceError(OPEN_WORKSPACE_ERROR_CODES.workspaceAccessDenied)))
       await render({ target: { workspace: '9'.repeat(22) }, authenticatedApi: { openWorkspace } as unknown as RpcStub<AuthenticatedApi> })
-      const tryAgain = [...container!.querySelectorAll('button')].find(button => button.textContent === 'Try again')!
+      const tryAgain = [...container!.querySelectorAll('button')].find(button => button.textContent === '重试')!
       await act(async () => tryAgain.click())
       expect(openWorkspace.mock.calls.map(([, shareKey]) => shareKey)).toEqual(['k3y', undefined])
     })

@@ -9,7 +9,7 @@ export function ResolveButton({
   label,
 }: {
   tone: 'approve' | 'deny'
-  /** What the button says, in place of "Approve" or "Deny". */
+  /** What the button says, in place of "批准" or "拒绝". */
   label?: string
   variant?: 'quiet' | 'filled'
   disabled: boolean
@@ -34,7 +34,7 @@ export function ResolveButton({
       aria-describedby={describedBy}
       className={`flex cursor-pointer items-center rounded-md text-[12px] font-medium tracking-[-0.15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${toneClassName}`}
     >
-      {label ?? (tone === 'approve' ? 'Approve' : 'Deny')}
+      {label ?? (tone === 'approve' ? '批准' : '拒绝')}
     </button>
   )
 }
@@ -53,7 +53,7 @@ export function AlwaysApproveButton({
       disabled={disabled}
       className="flex h-6 cursor-pointer items-center rounded-md px-2 text-[12px] font-medium tracking-[-0.15px] text-kumo-inactive transition-colors enabled:hover:bg-kumo-tint enabled:hover:text-kumo-default disabled:cursor-not-allowed disabled:opacity-40"
     >
-      Always approve
+      始终批准
     </button>
   )
 }

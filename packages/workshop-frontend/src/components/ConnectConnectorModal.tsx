@@ -243,7 +243,7 @@ export default function ConnectConnectorModal({
           </div>
           <Dialog.Close
             render={(props) => (
-              <WorkshopIconButton {...props} disabled={busy} aria-label="Close">
+              <WorkshopIconButton {...props} disabled={busy} aria-label="关闭">
                 <X size={16} />
               </WorkshopIconButton>
             )}
@@ -277,9 +277,9 @@ export default function ConnectConnectorModal({
               <h3 className="mb-2 text-[12px] leading-4 font-semibold uppercase tracking-[0.6px] text-kumo-inactive">
                 {granular
                   ? isManage
-                    ? 'Resources'
-                    : 'Resources to enable'
-                  : 'What this gatekeeper can do'}
+                    ? '资源'
+                    : '要启用的资源'
+                  : '此连接服务的能力'}
               </h3>
               <ul className="space-y-2">
                 {supportedResources.map((resource) => {
@@ -312,8 +312,8 @@ export default function ConnectConnectorModal({
                           className="shrink-0"
                           aria-label={
                             isManage
-                              ? `Grant ${resource.title}`
-                              : `Enable ${resource.title}`
+                              ? `授予 ${resource.title} 的访问权限`
+                              : `启用 ${resource.title}`
                           }
                           checked={checked}
                           disabled={disabled}
@@ -345,12 +345,10 @@ export default function ConnectConnectorModal({
                 />
                 <div className="text-[12px] leading-[17px] font-normal tracking-[-0.2px] text-kumo-default">
                   <span className="font-medium">
-                    Gatekeeper sits between {vendorDescription.displayName} and your Gadgets.
+                    连接服务位于 {vendorDescription.displayName} 与你的应用之间。
                   </span>{' '}
                   <span className="text-kumo-subtle">
-                    Each Gadget only sees the resources you connect. If the workspace is shared,
-                    Gatekeeper verifies other users have the required permissions before they can
-                    access those resources.
+                    每个应用只能看到你连接的资源。分享工作区时，连接服务会验证其他用户是否具有访问这些资源所需的权限。
                   </span>
                 </div>
               </div>
@@ -376,11 +374,11 @@ export default function ConnectConnectorModal({
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-kumo-line bg-kumo-base px-5 py-3">
           {isManage && confirmingDisconnect ? (
             <p className="m-0 min-w-0 flex-1 text-[12px] leading-4 font-normal tracking-[-0.2px] text-kumo-default">
-              Disconnect {vendorDescription.displayName}? Gadgets using this will lose access.
+              断开 {vendorDescription.displayName} 的连接？使用此连接的应用将失去访问权限。
             </p>
           ) : isManage && hasPending ? (
             <p className="m-0 min-w-0 flex-1 text-[12px] leading-4 font-normal tracking-[-0.2px] text-kumo-subtle">
-              {pendingTypeIds.length} resource{pendingTypeIds.length === 1 ? '' : 's'} to add
+              待添加 {pendingTypeIds.length} 个资源
             </p>
           ) : isManage ? (
             <WorkshopButton
@@ -393,7 +391,7 @@ export default function ConnectConnectorModal({
             </WorkshopButton>
           ) : !isManage && granular && noneSelected ? (
             <p className="m-0 min-w-0 flex-1 text-[12px] leading-4 font-normal tracking-[-0.2px] text-kumo-subtle">
-              Select at least one resource to continue.
+              请至少选择一个资源以继续。
             </p>
           ) : (
             <span aria-hidden />
@@ -408,7 +406,7 @@ export default function ConnectConnectorModal({
                       disabled={disconnecting}
                       className="!h-9"
                     >
-                      Cancel
+                      取消
                     </WorkshopButton>
                     <WorkshopButton
                       tone="danger"
@@ -416,7 +414,7 @@ export default function ConnectConnectorModal({
                       disabled={disconnecting}
                       className="!h-9 min-w-[140px]"
                     >
-                      {disconnecting ? 'Disconnecting...' : 'Yes, disconnect'}
+                      {disconnecting ? '正在断开…' : '确认断开'}
                     </WorkshopButton>
                   </>
                 ) : hasPending ? (
@@ -431,15 +429,15 @@ export default function ConnectConnectorModal({
                       className="min-w-[140px]"
                     >
                       {ensuringBusy
-                        ? 'Opening...'
-                        : `Continue to ${vendorDescription.displayName}`}
+                        ? '正在打开…'
+                        : `继续前往 ${vendorDescription.displayName}`}
                     </WorkshopButton>
                   </>
                 ) : (
                   <>
                     {reconnecting && onCancelReconnect ? (
                       <WorkshopButton onClick={onCancelReconnect} className="!h-9">
-                        Cancel reconnect
+                        取消重新连接
                       </WorkshopButton>
                     ) : (
                       <Dialog.Close
@@ -458,7 +456,7 @@ export default function ConnectConnectorModal({
                         className="!h-9"
                       >
                         <ArrowsClockwise size={14} weight="bold" />
-                        {reconnecting ? 'Opening...' : 'Reconnect'}
+                        {reconnecting ? 'Opening...' : '重新连接'}
                       </WorkshopButton>
                     )}
                   </>
@@ -468,12 +466,12 @@ export default function ConnectConnectorModal({
               <>
                 {connecting && onCancelConnect ? (
                   <WorkshopButton onClick={onCancelConnect} className="!h-9">
-                    Cancel connection
+                    取消连接
                   </WorkshopButton>
                 ) : <Dialog.Close
                   render={(props) => (
                     <WorkshopButton {...props} disabled={connecting} className="!h-9">
-                      Cancel
+                      取消
                     </WorkshopButton>
                   )}
                 />}
@@ -485,11 +483,11 @@ export default function ConnectConnectorModal({
                 >
                   {autoProvisions
                     ? connecting
-                      ? 'Adding...'
-                      : `Add ${vendorDescription.displayName}`
+                      ? '正在添加…'
+                      : `添加 ${vendorDescription.displayName}`
                     : connecting
-                    ? 'Opening...'
-                    : `Continue to ${vendorDescription.displayName}`}
+                    ? '正在打开…'
+                    : `继续前往 ${vendorDescription.displayName}`}
                 </WorkshopButton>
               </>
             )}

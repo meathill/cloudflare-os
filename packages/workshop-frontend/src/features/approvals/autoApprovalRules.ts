@@ -42,7 +42,7 @@ export function isAutoApproved(entry: Candidate, rules: AutoApprovalRules): bool
 }
 
 /**
- * Whether offering "Always approve" on this request would actually do anything.
+ * Whether offering "始终批准" on this request would actually do anything.
  *
  * A rule only applies a request the gatekeeper already marked auto-approvable: anything else
  * stays a manual gate with the rule on, so the button would grant a standing permission and

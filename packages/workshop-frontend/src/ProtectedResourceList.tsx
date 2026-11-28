@@ -51,15 +51,15 @@ const buildTree = (requirements: ObserverBindingNeed[]): Branches => {
 const describeStep = (step: ObserverBindingPathStep, owner: string) => {
   switch (step.type) {
     case 'agentSpawner':
-      return { title: step.title, detail: `Agent spawner used by ${owner}` }
+      return { title: step.title, detail: `${owner} 使用的智能体生成器` }
     case 'gadget':
-      return { title: step.title, detail: `Gadget used by ${owner}` }
+      return { title: step.title, detail: `${owner} 使用的应用` }
     case 'hook':
-      return { title: step.title, detail: `Enabled hook on ${owner}` }
+      return { title: step.title, detail: `${owner} 上启用的钩子` }
     case 'historicalRequirement':
       return {
-        title: 'Historical requirements',
-        detail: `Data previously read from these resources may still be stored in ${owner}`,
+        title: '历史需求',
+        detail: `之前从这些资源读取的数据可能仍存储在${owner}中`,
       }
   }
 }
@@ -373,7 +373,7 @@ export const ProtectedResourceList = ({
               {chats === 'loading'
                 ? 'Checking which chats use this connection…'
                 : chats === 'failed'
-                  ? 'Couldn’t check which chats use this connection.'
+                  ? '无法检查哪些对话使用了此连接。'
                   : blocked
                     ? `${one ? 'This chat contains' : `These ${chats.length} chats contain`} data from it. Delete ${one ? 'it' : 'them'} first, then delete the connection.`
                     : 'People you add will no longer need to verify access to this resource. Gadgets and agents will no longer be able to read data from this resource.'}
@@ -409,7 +409,7 @@ export const ProtectedResourceList = ({
               ) : chats === 'failed' ? (
                 <>
                   <WorkshopButton onClick={collapse}>Cancel</WorkshopButton>
-                  <WorkshopButton tone="primary" onClick={() => void loadChats(requirement)}>Try again</WorkshopButton>
+                  <WorkshopButton tone="primary" onClick={() => void loadChats(requirement)}>重试</WorkshopButton>
                 </>
               ) : (
                 <>
@@ -506,7 +506,7 @@ export const ProtectedResourceList = ({
     <>
       {failed && (
         <p className="text-[13px] leading-5 tracking-[-0.15px] text-kumo-subtle">
-          Couldn’t check which resources recipients will be asked to verify.
+          无法检查接收者需要验证哪些资源。
         </p>
       )}
       {(!failed || rows.length > 0) && (

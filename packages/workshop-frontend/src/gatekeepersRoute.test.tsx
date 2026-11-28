@@ -77,30 +77,30 @@ const cardCount = (text: string) => Array.from(document.body.querySelectorAll<HT
 describe('native connector modal cancellation', () => {
   it('lets the user cancel a dismissed auth tab and retry without waiting for expiry', async () => {
     const api = await renderPage()
-    await act(async () => button('Continue to Example').click())
+    await act(async () => button('继续前往 Example').click())
     const oldId = authentication.open.mock.calls[0][0]
     await act(async () => window.dispatchEvent(new Event('focus')))
-    const cancel = button('Cancel connection')
+    const cancel = button('取消连接')
     expect(cancel).toBeDefined()
     expect(cancel.disabled).toBe(false)
     await act(async () => cancel.click())
     expect(authentication.close).toHaveBeenCalledExactlyOnceWith(oldId)
-    expect(button('Continue to Example').disabled).toBe(false)
+    expect(button('继续前往 Example').disabled).toBe(false)
     expect(state.toast).not.toHaveBeenCalled()
 
-    await act(async () => button('Continue to Example').click())
+    await act(async () => button('继续前往 Example').click())
     const newId = authentication.open.mock.calls[1][0]
     expect(newId).not.toBe(oldId)
     await act(async () => result(oldId, 'b'.repeat(64)))
     expect(api.completeConnectHandoff).not.toHaveBeenCalled()
     await act(async () => result(newId, 'c'.repeat(64)))
     expect(api.completeConnectHandoff).toHaveBeenCalledExactlyOnceWith('c'.repeat(64), 'a'.repeat(64))
-    expect(document.body.textContent).not.toContain('Continue to Example')
+    expect(document.body.textContent).not.toContain('继续前往 Example')
   })
 
   it('cancels an open native flow when leaving the route', async () => {
     const api = await renderPage()
-    await act(async () => button('Continue to Example').click())
+    await act(async () => button('继续前往 Example').click())
     const id = authentication.open.mock.calls[0][0]
     await act(async () => { root!.unmount(); root = undefined })
     expect(authentication.close).toHaveBeenCalledExactlyOnceWith(id)
@@ -112,7 +112,7 @@ describe('native connector modal cancellation', () => {
     const api = await renderPage()
     let finishStart!: (flow: ConnectFlowStart) => void
     api.connectAccount.mockImplementationOnce(() => new Promise(resolve => { finishStart = resolve }))
-    await act(async () => button('Continue to Example').click())
+    await act(async () => button('继续前往 Example').click())
     await act(async () => { root!.unmount(); root = undefined })
     await act(async () => finishStart({ url: 'https://workshop.example/gatekeeper/example/connect', nonce: 'a'.repeat(64) }))
     expect(authentication.open).not.toHaveBeenCalled()
@@ -170,7 +170,7 @@ describe('ambient gatekeepers with resources', () => {
     await act(async () => card.click())
     const dialog = document.body.querySelector('[role="dialog"]')!
     expect(dialog.textContent).toContain('Shell environment')
-    const reconnect = Array.from(dialog.querySelectorAll('button')).find(b => b.textContent?.includes('Reconnect'))
+    const reconnect = Array.from(dialog.querySelectorAll('button')).find(b => b.textContent?.includes('重新连接'))
     expect(reconnect).toBeUndefined()
   })
 })
@@ -243,7 +243,7 @@ describe('reconnecting and expanding existing connections', () => {
     expect(dialog.textContent).toContain('alice@work.com')
     expect(dialog.textContent).toContain('This connection has expired.')
     const reconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     expect(reconnectBtn).toBeDefined()
 
     await act(async () => reconnectBtn.click())
@@ -267,7 +267,7 @@ describe('reconnecting and expanding existing connections', () => {
 
     const dialog = document.body.querySelector('[role="dialog"]')!
     const reconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     expect(reconnectBtn).toBeDefined()
 
     await act(async () => reconnectBtn.click())
@@ -325,15 +325,15 @@ describe('reconnecting and expanding existing connections', () => {
     expect(dialog.textContent).toContain('To add permissions, enable resources above.')
 
     const reconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => reconnectBtn.click())
 
     // While reconnect is pending, grant switches are disabled and Cancel reconnect is available.
-    const obsSwitch = dialog.querySelector<HTMLElement>('[aria-label="Grant Workers Observability"]')!
+    const obsSwitch = dialog.querySelector<HTMLElement>('[aria-label="授予 Workers Observability 的访问权限"]')!
     expect(obsSwitch.getAttribute('aria-disabled') === 'true' || obsSwitch.hasAttribute('disabled')).toBe(true)
 
     const cancelBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Cancel reconnect')!
+      .find(b => b.textContent?.trim() === '取消重新连接')!
     expect(cancelBtn).toBeDefined()
     await act(async () => cancelBtn.click())
 
@@ -345,11 +345,11 @@ describe('reconnecting and expanding existing connections', () => {
     expect(authentication.close).toHaveBeenCalledTimes(1)
 
     const retryReconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => retryReconnectBtn.click())
     expect(reconnectAccount).toHaveBeenCalledTimes(2)
     const secondCancelBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Cancel reconnect')
+      .find(b => b.textContent?.trim() === '取消重新连接')
     expect(secondCancelBtn).toBeDefined()
   })
 
@@ -386,7 +386,7 @@ describe('reconnecting and expanding existing connections', () => {
 
     // Start slow reconnect #1 from Google's expired card.
     const cardReconnectBtn = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => cardReconnectBtn.click())
 
     // Open Notion's Manage dialog and start reconnect #2.
@@ -395,7 +395,7 @@ describe('reconnecting and expanding existing connections', () => {
     await act(async () => healthyCard.click())
     const dialog = document.body.querySelector('[role="dialog"]')!
     const modalReconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => modalReconnectBtn.click())
 
     // Now let slow reconnect #1's RPC resolve late: it must NOT open a popup or clear #2's state.
@@ -405,7 +405,7 @@ describe('reconnecting and expanding existing connections', () => {
     }))
     expect(authentication.open).toHaveBeenCalledTimes(1)
     const cancelBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Cancel reconnect')
+      .find(b => b.textContent?.trim() === '取消重新连接')
     expect(cancelBtn).toBeDefined()
     const disconnectBtn = Array.from(dialog.querySelectorAll('button'))
       .find(b => b.textContent?.trim() === 'Disconnect')!
@@ -417,7 +417,7 @@ describe('reconnecting and expanding existing connections', () => {
     await renderWithAccounts()
     // Start reconnect #1 from the expired Google card without completing it.
     const cardReconnectBtn = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => cardReconnectBtn.click())
 
     // Open Notion's Manage dialog and start reconnect #2, which aborts #1.
@@ -427,12 +427,12 @@ describe('reconnecting and expanding existing connections', () => {
 
     const dialog = document.body.querySelector('[role="dialog"]')!
     const modalReconnectBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Reconnect')!
+      .find(b => b.textContent?.trim() === '重新连接')!
     await act(async () => modalReconnectBtn.click())
 
     // Reconnect #1's finally must NOT clear #2's busy/cancel state.
     const cancelBtn = Array.from(dialog.querySelectorAll('button'))
-      .find(b => b.textContent?.trim() === 'Cancel reconnect')
+      .find(b => b.textContent?.trim() === '取消重新连接')
     expect(cancelBtn).toBeDefined()
     const disconnectBtn = Array.from(dialog.querySelectorAll('button'))
       .find(b => b.textContent?.trim() === 'Disconnect')!

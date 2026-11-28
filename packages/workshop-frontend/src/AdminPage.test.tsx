@@ -221,8 +221,8 @@ describe('AdminPage Reports tab', () => {
       feedbackReportRetentionDays: { effective: 120, chosen: 30, min: 120 },
     }))
 
-    expect(tabs(page).slice(-2)).toEqual(['Audit', 'Reports'])
-    expect(selectedTab(page)).toBe('Reports')
+    expect(tabs(page).slice(-2)).toEqual(['审计', '反馈'])
+    expect(selectedTab(page)).toBe('反馈')
     expect(reportsPanel(page)).not.toBeNull()
     expect(reportsProps().retention).toEqual({ effective: 120, chosen: 30, min: 120 })
     // The page's own capability, not a second one minted for the panel.
@@ -237,8 +237,8 @@ describe('AdminPage Reports tab', () => {
 
     const page = await renderPage({ tab: 'reports' }, older as AdminSettingsView)
 
-    expect(tabs(page)).not.toContain('Reports')
-    expect(selectedTab(page)).toBe('General')
+    expect(tabs(page)).not.toContain('反馈')
+    expect(selectedTab(page)).toBe('常规')
     expect(reportsPanel(page)).toBeNull()
     expect(panels.reports).toBeUndefined()
   })
@@ -248,8 +248,8 @@ describe('AdminPage Reports tab', () => {
 
     const page = await renderPage({ tab: 'reports' }, settingsView())
 
-    expect(tabs(page)).not.toContain('Reports')
-    expect(selectedTab(page)).toBe('General')
+    expect(tabs(page)).not.toContain('反馈')
+    expect(selectedTab(page)).toBe('常规')
     expect(panels.reports).toBeUndefined()
   })
 

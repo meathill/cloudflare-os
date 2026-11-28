@@ -2333,7 +2333,7 @@ describe('the retention setting', () => {
     await submit(retentionField())
 
     expect(retentionField().closest('form')!.textContent)
-      .toContain(`Enter a whole number of days from 100 to ${MAX_FEEDBACK_REPORT_RETENTION_DAYS}`)
+      .toContain(`请输入 100 到 ${MAX_FEEDBACK_REPORT_RETENTION_DAYS} 之间的整数（天）`)
     expect(admin.setFeedbackReportRetentionDays).not.toHaveBeenCalled()
   })
 

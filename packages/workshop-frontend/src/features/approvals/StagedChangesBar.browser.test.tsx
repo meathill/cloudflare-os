@@ -37,7 +37,7 @@ it('keeps both decisions on the bar in the narrowest chat pane', async () => {
   // 280px is the narrowest chat pane GadgetEditor supports.
   await render({}, 280)
   const bar = host!.firstElementChild!.getBoundingClientRect()
-  for (const label of ['Discard…', 'Accept changes']) {
+  for (const label of ['Discard…', '接受更改']) {
     const rect = button(label)!.getBoundingClientRect()
     expect(rect.right).toBeLessThanOrEqual(bar.right + 1)
     expect(rect.top).toBeGreaterThanOrEqual(bar.top)
@@ -70,7 +70,7 @@ it('leaves the held requests alone when the confirmation is cancelled', async ()
 
 it('says why accepting is disabled when the pointer is over it', async () => {
   await render({}, 480, 'Checking for requests…')
-  const accept = button('Accept changes')!
+  const accept = button('接受更改')!
   expect(accept.disabled).toBe(true)
 
   await input(() => userEvent.hover(accept.parentElement!))

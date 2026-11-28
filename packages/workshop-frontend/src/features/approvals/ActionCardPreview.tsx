@@ -141,7 +141,7 @@ export function ActionCardPreview({
             }}
             className="cursor-pointer rounded-md px-2 py-1 text-[12px] font-medium text-kumo-default hover:bg-kumo-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kumo-ring aria-disabled:cursor-default aria-disabled:opacity-60"
           >
-            {state.retrying ? 'Retrying…' : 'Try again'}
+            {state.retrying ? 'Retrying…' : '重试'}
           </button>
         </div>
         {exactRequest}

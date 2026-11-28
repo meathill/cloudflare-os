@@ -4,6 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
+    // 两个工作区共享 scripts，插件与调用方须从同一份 Vite 解析类型。
+    "paths": { "vite": ["./node_modules/vite"] },
     // Explicit because this config is standalone (unlike the gatekeepers', which inherit noEmit
     // from their own tsconfig.app.json). Emitting here would leave a compiled `vite.config.js`,
     // which vite resolves ahead of `vite.config.ts` -- so the stale copy would silently shadow the

@@ -25,7 +25,6 @@ export interface PendingCodeChange {
   type: 'gadget' | 'worktree'
 }
 
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
 const barClass =
   'themed-surface-inset relative flex flex-col overflow-hidden border-b border-kumo-line bg-kumo-elevated'
@@ -88,14 +87,14 @@ export const PendingChangesTray = ({
         <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-kumo-brand" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-[12px] font-medium leading-4 tracking-[-0.2px] text-kumo-default">
           {[
-            codeChanges.length > 0 && count(codeChanges.length, 'code change'),
-            all.length > 0 && count(all.length, 'request'),
-          ].filter(Boolean).join(' and ')} waiting
+            codeChanges.length > 0 && `${codeChanges.length} 项代码更改`,
+            all.length > 0 && `${all.length} 个请求`,
+          ].filter(Boolean).join('和')}等待处理
           <span className="font-normal text-kumo-inactive">
             {elsewhere > 0 && (elsewhere === all.length
-              ? ' · asked elsewhere in this workspace'
-              : ` · ${elsewhere} from elsewhere`)}
-            {oldest && ` · oldest ${formatRelativeTime(oldest.createdAt)}`}
+              ? ' · 来自此工作区的其他对话'
+              : ` · ${elsewhere} 个来自其他对话`)}
+            {oldest && ` · 最早于 ${formatRelativeTime(oldest.createdAt)}`}
           </span>
         </span>
       </div>
@@ -107,7 +106,7 @@ export const PendingChangesTray = ({
       <div className="min-h-0 shrink overflow-y-auto">
       {rules.restricted && (
         <p className="m-0 border-t border-kumo-line/70 px-3.5 py-1.5 text-[11.5px] leading-4 text-kumo-inactive">
-          This workspace has read sensitive data, so every request is reviewed on its own.
+          此工作区读取过敏感数据，因此每个请求都需要单独审批。
         </p>
       )}
 
@@ -115,8 +114,8 @@ export const PendingChangesTray = ({
         <p className="m-0 flex items-center gap-1.5 border-t border-kumo-line/70 px-3.5 py-1.5 text-[11.5px] leading-4 text-kumo-warning">
           <Warning size={12} weight="duotone" aria-hidden="true" />
           {pressured.length === 1
-            ? `${pressured[0].title} is holding ${pressured[0].entries.length} unresolved requests — resolve some before its queue fills up.`
-            : `${pressured.length} resources are holding large unresolved queues — resolve some before they fill up.`}
+            ? `${pressured[0].title} 有 ${pressured[0].entries.length} 个待处理请求，请在队列满之前处理一些。`
+            : `${pressured.length} 个资源积压了大量待处理请求，请在队列满之前处理一些。`}
         </p>
       )}
 

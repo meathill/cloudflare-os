@@ -1862,9 +1862,10 @@ describe("feedback reports over a user's and an admin's session", () => {
     Object.defineProperty(ctx, "exports", { value: Object.create(ctx.exports, {
       AdminSettings: { value: { getByName: () => ({
         ensureBundledBlueprintsInstalled: async () => true,
+        recordUserActivity: async () => {},
       }) } },
     }) });
-    let deployment = { ...env, ADMINS: admins, BLUEPRINTS: { get: async () => null } };
+    let deployment = { ...env, WORKSHOP_ENVIRONMENT: "test", ADMINS: admins, BLUEPRINTS: { get: async () => null } };
     let response = await server.fetch(
         new Request(`${ORIGIN}/api`, { headers: { Upgrade: "websocket", Origin: ORIGIN } }),
         deployment as unknown as Cloudflare.Env, ctx);

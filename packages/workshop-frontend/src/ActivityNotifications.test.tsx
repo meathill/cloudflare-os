@@ -60,7 +60,7 @@ async function renderPending(
 
 // The text a screen reader announces as the Approve button's description.
 function approveDescribedBy(): string | null {
-  const approve = [...document.querySelectorAll('button')].find(b => b.textContent === 'Approve')
+  const approve = [...document.querySelectorAll('button')].find(b => b.textContent === '批准')
   if (!approve) throw new Error('No Approve button rendered')
   const ids = approve.getAttribute('aria-describedby')
   if (ids === null) return null
@@ -112,7 +112,7 @@ describe('ActivityNotifications action fields', () => {
       { label: 'To', kind: 'list', items: ['a@example.com'] },
       { label: 'Body', kind: 'text', value: 'Full body text' },
     ])
-    expect(document.body.textContent).toContain('2 fields')
+    expect(document.body.textContent).toContain('2 个字段')
     expect(document.body.textContent).not.toContain('Full body text')
   })
 
@@ -123,7 +123,7 @@ describe('ActivityNotifications action fields', () => {
     ])
     expect(document.body.textContent).toContain('a@example.com')
     expect(document.body.textContent).toContain('Full body text')
-    expect(document.body.textContent).not.toContain('2 fields')
+    expect(document.body.textContent).not.toContain('2 个字段')
     const described = approveDescribedBy()
     expect(described).toContain('a@example.com')
     expect(described).toContain('Full body text')
@@ -133,7 +133,7 @@ describe('ActivityNotifications action fields', () => {
 
   it('shows no count for a request without fields', async () => {
     await renderPending(false, true)
-    expect(document.body.textContent).not.toMatch(/\d+ fields?/)
+    expect(document.body.textContent).not.toMatch(/\d+ 个字段/)
   })
 })
 
@@ -141,7 +141,7 @@ describe('ActivityNotifications approval', () => {
   // Which of the rendered requests (by title) offer Approve beside Deny.
   function approvableTitles(): string[] {
     return [...document.querySelectorAll('button')]
-        .filter(button => button.textContent === 'Approve')
+        .filter(button => button.textContent === '批准')
         .map(button => button.closest('.flex.items-start')?.querySelector('span')?.textContent ?? '')
   }
 
@@ -164,7 +164,7 @@ describe('ActivityNotifications approval', () => {
     await renderRequests()
     expect(approvableTitles()).toEqual(['Awaited', 'Staged write'])
     expect([...document.querySelectorAll('button')]
-        .filter(button => button.textContent === 'Deny')).toHaveLength(3)
+        .filter(button => button.textContent === '拒绝')).toHaveLength(3)
   })
 
   it('says why a request failed, and offers no Approve once it cannot be retried', async () => {
@@ -225,9 +225,9 @@ describe('ActivityNotifications approval', () => {
     flushFrames()
 
     await act(async () =>
-      [...document.querySelectorAll('button')].find(b => b.textContent === 'Approve')!.click())
+      [...document.querySelectorAll('button')].find(b => b.textContent === '批准')!.click())
 
     expect(addToast).toHaveBeenCalledWith(
-      { title: 'Failed to approve action', description: message, variant: 'error' })
+      { title: '批准操作失败', description: message, variant: 'error' })
   })
 })

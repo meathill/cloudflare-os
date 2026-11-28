@@ -76,7 +76,7 @@ type AttachTarget =
   | { type: "position"; snapshot: ComposerDocumentSnapshot; position: number }
   | { type: "url"; source: ActiveResourceUrl };
 
-const PROMPT_CHANGED_MESSAGE = "The prompt changed before the resource could be added";
+const PROMPT_CHANGED_MESSAGE = "添加资源前提示内容已更改";
 const WAIT_FOR_PENDING_MESSAGE = "Please wait for the resource connection to finish";
 
 type UseComposerResourcesOptions = {
@@ -366,7 +366,7 @@ export const useComposerResources = ({
         (gatekeeper === undefined && isTransientRpcError(error));
       if (!requeue) {
         console.error("Failed to add resource after the workspace reconnected:", error);
-        onError("Failed to add resource", rpcFailureDescription(error));
+        onError("添加资源失败", rpcFailureDescription(error));
         // Found but not described: nothing will use it.
         if (gatekeeper) await removeUnusedGatekeeper(gatekeeper);
       }
@@ -448,7 +448,7 @@ export const useComposerResources = ({
       const created = await createCapsuleGatekeeper(resolution.accountId, url);
       if (!created) {
         if (operationRef.current !== operation) return;
-        onError("Failed to create resource connection", undefined, configure);
+        onError("创建资源连接失败", undefined, configure);
         return;
       }
       const { gatekeeper } = created;
@@ -475,7 +475,7 @@ export const useComposerResources = ({
     } catch (error) {
       if (operationRef.current !== operation) return;
       console.error("Failed to create capsule:", error);
-      onError("Failed to add resource", rpcFailureDescription(error), configure);
+      onError("添加资源失败", rpcFailureDescription(error), configure);
     } finally {
       if (operationRef.current === operation) setIsCreatingResource(false);
     }

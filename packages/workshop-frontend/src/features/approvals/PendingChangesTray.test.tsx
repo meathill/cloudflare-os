@@ -109,49 +109,49 @@ describe('PendingChangesTray', () => {
   it('counts the requests waiting', async () => {
     await render({ groups: [group([request(1), request(2)])] })
 
-    expect(document.body.textContent).toContain('2 requests waiting')
+    expect(document.body.textContent).toContain('2 个请求等待处理')
     expect(document.body.textContent).not.toContain('nothing applied yet')
   })
 
   it('says so while the workspace is restricted', async () => {
     await render({ groups: [group([request(1), request(2)])], restricted: true })
 
-    expect(document.body.textContent).toContain('every request is reviewed on its own')
+    expect(document.body.textContent).toContain('每个请求都需要单独审批')
   })
 
-  it('offers "Always approve" only where a rule could apply the request', async () => {
+  it('offers "始终批准" only where a rule could apply the request', async () => {
     await render({ groups: [group([
       request(1, { autoApprovable: true, title: 'Auto-approvable' }),
       request(2, { autoApprovable: false, title: 'Manual only' }),
     ])] })
     await openGroup()
 
-    expect(buttons().filter(b => b.textContent === 'Always approve')).toHaveLength(1)
+    expect(buttons().filter(b => b.textContent === '始终批准')).toHaveLength(1)
   })
 
-  it('offers no "Always approve" while restricted, where no rule applies', async () => {
+  it('offers no "始终批准" while restricted, where no rule applies', async () => {
     await render({ groups: [group([request(1, { autoApprovable: true })])], restricted: true })
     await openGroup()
 
-    expect(button('Always approve')).toBeUndefined()
+    expect(button('始终批准')).toBeUndefined()
   })
 
-  it('offers no "Always approve" on a request no chat holds, which no rule applies', async () => {
+  it('offers no "始终批准" on a request no chat holds, which no rule applies', async () => {
     await render({ groups: [group([request(1, { autoApprovable: true, chatId: null })])] })
     await openGroup()
 
-    expect(button('Always approve')).toBeUndefined()
+    expect(button('始终批准')).toBeUndefined()
   })
 
   it('asks to enable the rule from a request', async () => {
     const { calls } = await render({ groups: [group([request(1, { autoApprovable: true })])] })
     await openGroup()
-    await click(button('Always approve'))
+    await click(button('始终批准'))
 
     expect(calls).toEqual(['always:1'])
   })
 
-  it('stops offering "Always approve" once a rule covers the kind', async () => {
+  it('stops offering "始终批准" once a rule covers the kind', async () => {
     await render({
       groups: [group([request(1, { autoApprovable: true })])],
       enabledTags: ['append'],
@@ -160,7 +160,7 @@ describe('PendingChangesTray', () => {
 
     // Still pending does not mean no rule: a chat is accepted automatically only when rules cover
     // all of it, and only once its agent finishes a turn.
-    expect(button('Always approve')).toBeUndefined()
+    expect(button('始终批准')).toBeUndefined()
     expect(document.body.textContent).toContain('Standing rule enabled')
   })
 
@@ -173,7 +173,7 @@ describe('PendingChangesTray', () => {
     })
     await openGroup()
 
-    await click(button('Approve'))
+    await click(button('批准'))
     expect(calls).toEqual(['approve:1'])
   })
 
@@ -183,7 +183,7 @@ describe('PendingChangesTray', () => {
       enabledTags: ['append'],
     })
     await openGroup()
-    await click(button('Manage rule'))
+    await click(button('管理规则'))
 
     expect(calls).toEqual(['manage'])
   })
@@ -192,10 +192,10 @@ describe('PendingChangesTray', () => {
     // A hook, a scheduled task or another chat queued it; nothing on screen explains it.
     await render({ groups: [group([request(1), request(2, { origin: 'elsewhere' })])] })
 
-    expect(document.body.textContent).toContain('1 from elsewhere')
+    expect(document.body.textContent).toContain('1 个来自其他对话')
     await openGroup()
     expect([...document.querySelectorAll('p')]
-      .filter(p => p.textContent?.trim() === 'Asked elsewhere in this workspace'))
+      .filter(p => p.textContent?.trim() === '来自此工作区的其他对话'))
       .toHaveLength(1)
   })
 
@@ -205,13 +205,13 @@ describe('PendingChangesTray', () => {
       request(2, { origin: 'elsewhere' }),
     ])] })
 
-    expect(document.body.textContent).toContain('asked elsewhere in this workspace')
+    expect(document.body.textContent).toContain('来自此工作区的其他对话')
     // Once on the group's row, rather than the same sentence under every request inside it.
     expect(buttons().find(b => b.hasAttribute('aria-expanded'))?.textContent)
-      .toContain('Asked elsewhere')
+      .toContain('来自其他对话')
     await openGroup()
     expect([...document.querySelectorAll('p')]
-      .filter(p => p.textContent?.trim() === 'Asked elsewhere in this workspace'))
+      .filter(p => p.textContent?.trim() === '来自此工作区的其他对话'))
       .toHaveLength(0)
   })
 
@@ -244,7 +244,7 @@ describe('PendingChangesTray', () => {
     const many = Array.from({ length: 40 }, (_, i) => request(i + 1))
     await render({ groups: [group(many)] })
 
-    expect(document.body.textContent).toContain('holding 40 unresolved requests')
+    expect(document.body.textContent).toContain('有 40 个待处理请求')
   })
 })
 
@@ -259,8 +259,8 @@ describe('PendingChangesTray approval', () => {
     const calls: string[] = []
     await render({ groups: [group([request(1), request(2)])], actions: branch(calls) })
     await openGroup()
-    expect(buttons().filter(b => b.textContent?.trim() === 'Deny')).toHaveLength(2)
-    expect(buttons().filter(b => b.textContent?.trim() === 'Approve')).toHaveLength(1)
+    expect(buttons().filter(b => b.textContent?.trim() === '拒绝')).toHaveLength(2)
+    expect(buttons().filter(b => b.textContent?.trim() === '批准')).toHaveLength(1)
   })
 
   it('shows a request that failed to apply, with Retry, and marks what waits on it as blocked', async () => {

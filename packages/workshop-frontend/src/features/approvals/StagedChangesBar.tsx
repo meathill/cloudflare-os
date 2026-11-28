@@ -110,7 +110,7 @@ export const StagedChangesBar = ({ overseer, requests, blocked }: {
             className="!h-7 !cursor-pointer !rounded-md !border-transparent !shadow-none gap-1 text-[12px]"
           >
             <Check size={11} weight="bold" />
-            Accept changes
+            接受更改
           </WorkshopButton>
         </span>
       </Tooltip>

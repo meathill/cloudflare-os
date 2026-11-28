@@ -42,10 +42,10 @@ it("shows the start of a dropped text file on its card and opens the whole file"
   ));
 
   // The thumbnail is decoration to assistive tech, so it is read from the DOM, not by role.
-  const card = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Preview notes.md" }) });
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "预览 notes.md" }) });
   await expect.poll(() => card.element().textContent).toContain("# Roadmap");
 
-  await userEvent.click(page.getByRole("button", { name: "Preview notes.md" }));
+  await userEvent.click(page.getByRole("button", { name: "预览 notes.md" }));
   await expect.element(page.getByRole("heading", { name: "Roadmap" })).toBeVisible();
 
   // A file whose upload failed is still on this device, so it still opens.
@@ -82,11 +82,11 @@ it("reads no file too large to preview for its card's thumbnail", async () => {
   ));
 
   // Both cards are on screen, so the small one's thumbnail drawing shows the large one's was due.
-  const small = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Preview team.csv" }) });
+  const small = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "预览 team.csv" }) });
   await expect.poll(() => small.element().textContent).toContain("Platform");
   expect(reads).toBe(0);
 
-  await userEvent.click(page.getByRole("button", { name: "Preview forecast.csv" }));
-  await expect.element(page.getByText("This file is too large to preview.")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "预览 forecast.csv" }));
+  await expect.element(page.getByText("此文件太大，无法预览。")).toBeVisible();
   expect(reads).toBe(0);
 });

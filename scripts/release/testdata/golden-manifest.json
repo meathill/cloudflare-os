@@ -1537,6 +1537,10 @@
           "type": "worker_loader"
         },
         {
+          "name": "INVITE_EMAIL",
+          "type": "send_email"
+        },
+        {
           "name": "WORKERS_AI",
           "type": "ai"
         }
@@ -1592,9 +1596,15 @@
         },
         {
           "new_sqlite_classes": [
-            "FeedbackReportsDurableObject"
+            "EmailOtp"
           ],
           "tag": "v5"
+        },
+        {
+          "new_sqlite_classes": [
+            "FeedbackReportsDurableObject"
+          ],
+          "tag": "v6"
         }
       ],
       "modules": [

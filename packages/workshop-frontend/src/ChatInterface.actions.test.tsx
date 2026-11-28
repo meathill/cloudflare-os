@@ -64,8 +64,8 @@ vi.mock('./features/chat/composer/ComposerModeSelector', () => ({
 vi.mock('./components/AutoApproveConfirmDialog', () => ({
   default: ({ actionLabel, onConfirm }: { actionLabel: string, onConfirm: () => void }) => (
     <dialog open>
-      {`Always approve ${actionLabel}?`}
-      <button type="button" onClick={onConfirm}>Confirm rule</button>
+      {`始终批准“${actionLabel}”？`}
+      <button type="button" onClick={onConfirm}>始终批准</button>
     </dialog>
   ),
 }))
@@ -259,15 +259,15 @@ async function openDisclosure(text: string): Promise<void> {
 }
 
 /** Opens the tray group holding the chat's single pending request. */
-const openTray = () => openDisclosure('1 request')
+const openTray = () => openDisclosure('1 个请求')
 
 // The text a screen reader announces as the description of the first Approve button (the
 // blocking card's), or of the last Deny button (the tray's, below the transcript).
 function approveDescribedBy(): string | null {
-  return describedBy([...document.querySelectorAll('button')].find(b => b.textContent === 'Approve'))
+  return describedBy([...document.querySelectorAll('button')].find(b => b.textContent === '批准'))
 }
 function trayDenyDescribedBy(): string | null {
-  return describedBy([...document.querySelectorAll('button')].filter(b => b.textContent === 'Deny').at(-1))
+  return describedBy([...document.querySelectorAll('button')].filter(b => b.textContent === '拒绝').at(-1))
 }
 function describedBy(button: HTMLButtonElement | undefined): string | null {
   if (!button) throw new Error('No such button rendered')
@@ -294,11 +294,11 @@ describe('the pending queue', () => {
     await server.resolveSubscription()
     await server.resolvePendingQuery({ entries: [entry(1), entry(2, { chatId: 1 })] })
 
-    expect(document.body.textContent).toContain('2 requests waiting')
+    expect(document.body.textContent).toContain('2 个请求等待处理')
 
     // Back to the conversation list, with the requests still pending.
     await renderChat(server.overseer, {})
-    expect(document.body.textContent).toContain('1 request waiting')
+    expect(document.body.textContent).toContain('1 个请求等待处理')
   })
 })
 
@@ -318,16 +318,16 @@ describe('accepting a chat', () => {
     chat.emitMessage({ ...actionMessage, actionLog: log } as AiChatMessage)
 
     // Another chat's request is not this chat's to accept, and appears nowhere here.
-    expect(document.body.textContent).toContain('1 request waiting')
-    expect(document.body.textContent).toContain('Pending changes')
+    expect(document.body.textContent).toContain('1 个请求等待处理')
+    expect(document.body.textContent).toContain('待处理更改')
     expect(document.body.textContent).not.toContain('request to apply')
     const labels = [...document.querySelectorAll('button')].map(b => b.textContent?.trim())
-    expect(labels).toContain('Deny')
-    expect(labels).not.toContain('Approve')
+    expect(labels).toContain('拒绝')
+    expect(labels).not.toContain('批准')
     expect(labels).not.toContain('Discard all')
 
     const accept = [...document.querySelectorAll('button')]
-      .find(b => b.textContent?.includes('Accept changes'))
+      .find(b => b.textContent?.includes('接受更改'))
     await act(async () => accept!.click())
     // Bounded by the highest request shown, which leaves out the other chat's later one.
     expect(mergeChanges).toHaveBeenCalledWith(1, { through: 1 })
@@ -343,7 +343,7 @@ describe('accepting a chat', () => {
     const log = { ...pendingLog({ awaitDecision: true }), chatId: 1 } as ActionLogEntry
     await server.resolvePendingQuery({ entries: [log] })
     chat.emitMessage({ ...actionMessage, actionLog: log } as AiChatMessage)
-    expect([...document.querySelectorAll('button')].map(b => b.textContent)).toContain('Approve')
+    expect([...document.querySelectorAll('button')].map(b => b.textContent)).toContain('批准')
   })
 
   it.each([true, false])(
@@ -362,7 +362,7 @@ describe('accepting a chat', () => {
     chat.emitMessage({ ...actionMessage, actionLog: log } as AiChatMessage)
 
     const accept = [...document.querySelectorAll('button')]
-      .find(b => b.textContent?.trim() === 'Accept changes') as HTMLButtonElement
+      .find(b => b.textContent?.trim() === '接受更改') as HTMLButtonElement
     expect(accept.disabled).toBe(awaitingDecision)
   })
 
@@ -375,7 +375,7 @@ describe('accepting a chat', () => {
     await renderChat(server.overseer, { selectedChatId: 1 })
     await server.resolveSubscription()
     const accept = () => [...document.querySelectorAll('button')]
-      .find(b => b.textContent?.trim() === 'Accept changes') as HTMLButtonElement
+      .find(b => b.textContent?.trim() === '接受更改') as HTMLButtonElement
     // The accept would apply the chat's requests, and they have not loaded to be shown yet.
     expect(accept().disabled).toBe(true)
 
@@ -422,7 +422,7 @@ describe('accepting a chat', () => {
 
     expect(document.body.textContent).toContain('Held changes')
     const accept = [...document.querySelectorAll('button')]
-      .find(b => b.textContent?.includes('Accept changes'))
+      .find(b => b.textContent?.includes('接受更改'))
     await act(async () => accept!.click())
     // Bounded by the highest held request shown, not by the chat's later one.
     expect(acceptStagedActions).toHaveBeenCalledExactlyOnceWith(1)
@@ -439,7 +439,7 @@ describe('accepting a chat', () => {
 
     expect(document.body.textContent).toContain('No pending changes')
     const accept = [...document.querySelectorAll('button')]
-      .find(b => b.textContent?.includes('Accept changes'))
+      .find(b => b.textContent?.includes('接受更改'))
     expect(accept?.disabled).toBe(true)
   })
 
@@ -484,32 +484,32 @@ describe('the pending-changes bar by mode', () => {
   it('offers no accept mid-turn in Auto while everything pending is auto-approvable', async () => {
     await renderModeChat({ mode: 'auto', running: true, entries: [autoApprovable()] })
 
-    expect(document.body.textContent).toContain('1 request waiting')
+    expect(document.body.textContent).toContain('1 个请求等待处理')
     expect(document.body.textContent).toContain('accepted when the agent finishes')
-    expect(buttonLabels()).not.toContain('Accept changes')
+    expect(buttonLabels()).not.toContain('接受更改')
   })
 
   it('offers no accept mid-turn in Auto for code changes alone', async () => {
     await renderModeChat({
       mode: 'auto', running: true, entries: [], over: { proposedChangeWorkpieces: [5] },
     })
-    expect(buttonLabels()).not.toContain('Accept changes')
+    expect(buttonLabels()).not.toContain('接受更改')
   })
 
   it('offers the accept mid-turn in Auto once a request needs review', async () => {
     await renderModeChat({ mode: 'auto', running: true, entries: [autoApprovable(), entry(2, { chatId: 1 })] })
-    expect(buttonLabels()).toContain('Accept changes')
+    expect(buttonLabels()).toContain('接受更改')
   })
 
   it('offers the accept in Auto once the turn has stopped with the chat forked', async () => {
     await renderModeChat({ mode: 'auto', running: false, entries: [autoApprovable()] })
-    expect(buttonLabels()).toContain('Accept changes')
+    expect(buttonLabels()).toContain('接受更改')
     expect(document.body.textContent).not.toContain('accepted when the agent finishes')
   })
 
   it.each(['review', 'fork'] as const)('offers the accept mid-turn in %s', async (mode) => {
     await renderModeChat({ mode, running: true, entries: [autoApprovable()] })
-    expect(buttonLabels()).toContain('Accept changes')
+    expect(buttonLabels()).toContain('接受更改')
   })
 })
 
@@ -521,7 +521,7 @@ describe('requests that need review', () => {
     })
     // The connection's row says so while it is closed.
     expect(reviewLabels()).toBe(1)
-    await openDisclosure('2 requests')
+    await openDisclosure('2 个请求')
     // Its row, and the one request of the two that is not auto-approvable.
     expect(reviewLabels()).toBe(2)
   })
@@ -535,7 +535,7 @@ describe('requests that need review', () => {
       ],
       over: { proposedChangeWorkpieces: [5] },
     })
-    await openDisclosure('2 requests')
+    await openDisclosure('2 个请求')
     expect(reviewLabels()).toBe(0)
   })
 })
@@ -559,7 +559,7 @@ describe('code changes in the pending list', () => {
     await server.resolveSubscription()
     await server.resolvePendingQuery({ entries: [{ ...entry(1), chatId: 1 } as ActionLogEntry] })
 
-    expect(document.body.textContent).toContain('2 code changes and 1 request waiting')
+    expect(document.body.textContent).toContain('2 项代码更改和1 个请求等待处理')
     const row = (title: string) => [...document.querySelectorAll('button')]
       .find(b => b.textContent?.trim() === title)
     expect(row('Scratch')).toBeDefined()
@@ -640,7 +640,7 @@ describe("a resource the agent created", () => {
     await renderChat(server.overseer, { connectionPreviews: { offered: [newer], onOpen } })
     await server.resolveSubscription()
     await server.resolvePendingQuery({ entries: [file(1), file(2)] })
-    expect(document.body.textContent).toContain('2 requests')
+    expect(document.body.textContent).toContain('2 个请求')
     expect(preview()).toBeUndefined()
 
     await renderChat(server.overseer, { connectionPreviews: { offered: [newer, older], onOpen } })
@@ -687,7 +687,7 @@ describe('restricted approval', () => {
     expect(alerts).toContain(`Could not apply: ${message}`)
     const labels = [...document.querySelectorAll('button')].map(b => b.textContent)
     expect(labels).toContain('Retry')
-    expect(labels).toContain('Deny')
+    expect(labels).toContain('拒绝')
   })
 
   it('enables a rule from a request, which applies nothing until the turn ends', async () => {
@@ -706,13 +706,13 @@ describe('restricted approval', () => {
     await openTray()
 
     const alwaysApprove = () =>
-      [...document.querySelectorAll('button')].find(b => b.textContent === 'Always approve')
+      [...document.querySelectorAll('button')].find(b => b.textContent === '始终批准')
     await act(async () => alwaysApprove()!.click())
-    expect(document.querySelector('dialog')?.textContent).toContain('Always approve Send?')
+    expect(document.querySelector('dialog')?.textContent).toContain('始终批准“Send”？')
     expect(setRule).not.toHaveBeenCalled()
 
     const confirm = [...document.querySelectorAll('dialog button')]
-      .find(b => b.textContent === 'Confirm rule') as HTMLButtonElement
+      .find(b => b.textContent === '始终批准') as HTMLButtonElement
     await act(async () => confirm.click())
 
     expect(setRule).toHaveBeenCalledWith(1, { tag: 'send', label: 'Send' })
@@ -723,21 +723,21 @@ describe('restricted approval', () => {
     expect(document.body.textContent).toContain('Standing rule enabled.')
   })
 
-  it('offers "Always approve" only where a rule could apply the request', async () => {
+  it('offers "始终批准" only where a rule could apply the request', async () => {
     await renderPendingCard(pendingLog({ autoApprovable: false, actionKind: { tag: 'send', label: 'Send' } }))
     await openTray()
 
-    expect([...document.querySelectorAll('button')].some(b => b.textContent === 'Always approve'))
+    expect([...document.querySelectorAll('button')].some(b => b.textContent === '始终批准'))
       .toBe(false)
   })
 
-  it('offers no "Always approve" while the workspace is restricted', async () => {
+  it('offers no "始终批准" while the workspace is restricted', async () => {
     await renderPendingCard(
       pendingLog({ autoApprovable: true, actionKind: { tag: 'send', label: 'Send' } }),
       { restricted: true })
     await openTray()
 
-    expect([...document.querySelectorAll('button')].some(b => b.textContent === 'Always approve'))
+    expect([...document.querySelectorAll('button')].some(b => b.textContent === '始终批准'))
       .toBe(false)
   })
 
@@ -796,7 +796,7 @@ describe('restricted approval', () => {
       const card = document.querySelector('[class*="border-kumo-brand/40"]')!
       expect(card.querySelector('[role="alert"]')?.textContent).toBe(
         'Could not apply: Timed out. It may have been applied anyway. Check the resource before you deny it.')
-      expect([...card.querySelectorAll('button')].map(button => button.textContent)).toEqual(['Deny'])
+      expect([...card.querySelectorAll('button')].map(button => button.textContent)).toEqual(['拒绝'])
     })
 
   it("says an ordinary request may have been applied anyway, in its transcript row", async () => {
@@ -1006,7 +1006,7 @@ describe('send and retry failures', () => {
     const textarea = await sendFromComposer('Summarize the report')
 
     expect(addToast).toHaveBeenCalledExactlyOnceWith(
-        { title: 'Failed to send message', description: disabledModel, variant: 'error' })
+        { title: '发送消息失败', description: disabledModel, variant: 'error' })
     expect(textarea.value).toBe('Summarize the report')
   })
 
@@ -1021,7 +1021,7 @@ describe('send and retry failures', () => {
     const textarea = await sendFromComposer('Summarize the report')
 
     expect(addToast).toHaveBeenCalledExactlyOnceWith(
-        { title: 'Failed to start conversation', description: disabledModel, variant: 'error' })
+        { title: '开始对话失败', description: disabledModel, variant: 'error' })
     expect(textarea.value).toBe('Summarize the report')
   })
 
@@ -1055,7 +1055,7 @@ describe('send and retry failures', () => {
       type: 'error',
       message: 'The model request failed.',
     })
-    const retry = [...document.querySelectorAll('button')].find(b => b.textContent === 'Retry')
+    const retry = [...document.querySelectorAll('button')].find(b => b.textContent === '重试')
     if (!retry) throw new Error('No Retry button rendered')
     await act(async () => retry.click())
   }
@@ -1064,14 +1064,14 @@ describe('send and retry failures', () => {
     await retryAfterError(async () => { throw new Error(disabledModel) })
 
     expect(addToast).toHaveBeenCalledExactlyOnceWith(
-        { title: 'Failed to retry agent', description: disabledModel, variant: 'error' })
+        { title: '重试智能体失败', description: disabledModel, variant: 'error' })
   })
 
   it('reports a retry the connection dropped without the transport message', async () => {
     await retryAfterError(async () => { throw new Error('Peer closed WebSocket: 1006 ') })
 
     expect(addToast).toHaveBeenCalledExactlyOnceWith(
-        { title: 'Failed to retry agent', description: undefined, variant: 'error' })
+        { title: '重试智能体失败', description: undefined, variant: 'error' })
   })
 
   it('offers no Retry for a turn refused because the workspace storage is full', async () => {
@@ -1108,12 +1108,12 @@ describe('send and retry failures', () => {
     })
 
     const text = document.body.textContent ?? ''
-    expect(text).toContain('Stopped')
-    expect(text).not.toContain('Error:')
+    expect(text).toContain('已停止')
+    expect(text).not.toContain('错误：')
     expect(text).not.toContain('The user stopped the agent.')
     const buttons = [...document.querySelectorAll('button')].map(b => b.textContent)
-    expect(buttons).toContain('Continue')
-    expect(buttons).not.toContain('Retry')
+    expect(buttons).toContain('继续')
+    expect(buttons).not.toContain('重试')
   })
 })
 
@@ -1182,7 +1182,7 @@ describe('hook toggles', () => {
       await clickHookSwitch(TITLE)
 
       expect(addToast).toHaveBeenCalledExactlyOnceWith({
-        title: `Failed to ${done === 'enabled' ? 'enable' : 'disable'} hook`, description, variant: 'error',
+        title: `${done === 'enabled' ? '启用' : '禁用'}钩子失败`, description, variant: 'error',
       })
       expect(isOn()).toBe(enabled)
     })
@@ -1233,7 +1233,7 @@ describe('queued steers', () => {
     expect(text.indexOf('And bigger.')).toBeGreaterThan(text.indexOf('Make it dark.'))
     expect(text).toContain('Collaborator')
 
-    const stop = document.querySelector<HTMLButtonElement>('[aria-label="Stop agent"]')
+    const stop = document.querySelector<HTMLButtonElement>('[aria-label="停止智能体"]')
     if (!stop) throw new Error('No Stop button rendered')
     await act(async () => stop.click())
 
@@ -1292,7 +1292,7 @@ describe('live views', () => {
 
 describe('focus chip', () => {
   const budget: PaneFocus = { focus: { gadgetId: 3, gadgetTitle: 'Budget' }, offerId: 1, pendingChatId: undefined }
-  const chip = () => document.querySelector('[aria-label^="Don\'t send"]')
+  const chip = () => document.querySelector('[aria-label^="此消息不发送"]')
 
   it("isn't offered again once a new chat's first message opens the chat", async () => {
     const server = makeOverseer()

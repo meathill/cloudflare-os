@@ -254,6 +254,19 @@ describe("UserDurableObject gateway model modes", () => {
     expect((await user.getChatContext(null)).quickModel?.provider).toBe("cloudflare");
   }, DISABLED));
 
+  it("offers GPT-6 models and resolves the model chosen for each turn", () => inGatewayUser(async user => {
+    const gptIds = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"];
+    expect(await listedIds(user)).toEqual(expect.arrayContaining(gptIds));
+    await user.setPreferredModel("gemini-3.8-flash");
+    expect((await user.getChatContext("gpt-6.1-terra")).aiModel?.config)
+        .toMatchObject({ provider: "openai", model: "gpt-6.1-terra" });
+    expect((await user.getChatContext("gpt-6-luna")).aiModel?.config)
+        .toMatchObject({ provider: "openai", model: "gpt-6-luna" });
+    expect((await user.getChatContext(null)).aiModel).toBeUndefined();
+    expect((await user.getChatContext("gemini-3.8-flash")).aiModel?.profile.id)
+        .toBe("gemini-3.8-flash");
+  }, { addedProviders: ["openai", "google"] }));
+
   it("gives a model the user added none of the deployment's default reasoning level",
       () => inGatewayUser(async user => {
     expect((await user.getChatContext(ENABLED_ID)).aiModel?.config.reasoning).toBe("high");

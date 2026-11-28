@@ -145,7 +145,7 @@ it('shows an inline error with Try again and keeps keyboard focus through async 
   ))
 
   const retryBtn = await vi.waitUntil(() =>
-    [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Try again'),
+    [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === '重试'),
   )
   expect(container.textContent).toContain('Connection restarting.')
   expect(container.textContent).toContain('verbatim-audit-991')

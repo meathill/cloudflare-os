@@ -65,8 +65,8 @@ describe("the composer's bottom line", () => {
     });
 
     const box = container.getBoundingClientRect();
-    const send = container.querySelector<HTMLElement>('button[aria-label="Send message"]')!;
-    const stop = container.querySelector<HTMLElement>('button[aria-label="Stop agent"]')!;
+    const send = container.querySelector<HTMLElement>('button[aria-label="发送消息"]')!;
+    const stop = container.querySelector<HTMLElement>('button[aria-label="停止智能体"]')!;
     const mode = container.querySelector<HTMLElement>('button[aria-label="Mode: Review"]')!;
     for (const control of [send, stop, mode, ...container.querySelectorAll<HTMLElement>("button")]) {
       const rect = control.getBoundingClientRect();

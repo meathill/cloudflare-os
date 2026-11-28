@@ -16,7 +16,7 @@ import {
   type AdminContentRequest, type AdminWorkspaceAccess,
   type AiModelProvider, type AmbientGatekeeperMode, type BannerConfig, type BlueprintOutput,
   type BlueprintPublicInfo, type GatewayModel, type GatewayModelMode, type GatewayModelSettings,
-  type ReasoningLevel,
+  type ReasoningLevel, type UserUsageRecord,
 } from "@gadgets/workshop-shared/api";
 
 export type AdminConfig = {
@@ -254,6 +254,11 @@ export function makeAdminSettingsStorage(storage: DurableObjectStorage) {
       // pending ones and, for a day after, the resolved ones.
       contentAccessRequests: collection<AdminContentRequest>()({
         primaryKey: 'id',
+      }),
+
+      // 有缘心之助：按用户名汇总的行为与 Token 消耗用量。
+      userUsage: collection<UserUsageRecord>()({
+        primaryKey: 'username',
       }),
     },
     singletons: {

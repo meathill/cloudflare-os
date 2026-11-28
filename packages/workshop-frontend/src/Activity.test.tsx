@@ -57,7 +57,7 @@ const bodyBox = () =>
 
 // The text a screen reader announces as the Deny button's description.
 function denyDescribedBy(): string | null {
-  const deny = [...document.querySelectorAll('button')].find(b => b.textContent === 'Deny')
+  const deny = [...document.querySelectorAll('button')].find(b => b.textContent === '拒绝')
   if (!deny) throw new Error('No Deny button rendered')
   const ids = deny.getAttribute('aria-describedby')
   if (ids === null) return null
@@ -87,7 +87,7 @@ describe('Activity review request fields', () => {
 
   it('collapses the fields to a count until expanded when not restricted', async () => {
     await renderReview(false)
-    expect(document.body.textContent).toContain('2 fields')
+    expect(document.body.textContent).toContain('2 个字段')
     expect(document.body.textContent).not.toContain('Full body text')
     expect(document.querySelector('[aria-expanded="false"]')).not.toBeNull()
   })
@@ -161,7 +161,7 @@ describe('Activity hook toggles', () => {
       await clickHookSwitch(TITLE)
 
       expect(addToast).toHaveBeenCalledExactlyOnceWith({
-        title: `Failed to ${done === 'enabled' ? 'enable' : 'disable'} hook`, description, variant: 'error',
+        title: `${done === 'enabled' ? '启用' : '禁用'}钩子失败`, description, variant: 'error',
       })
       expect(isOn()).toBe(enabled)
     })
@@ -216,7 +216,7 @@ describe('Activity review', () => {
     expect(document.body.textContent).toContain('2 requests to apply · code changes · holding')
     // A chat's request is accepted with the chat, so it is neither listed nor decided here.
     expect(document.body.textContent).not.toContain('Action 1')
-    expect(labelled('Approve')).toHaveLength(0)
+    expect(labelled('批准')).toHaveLength(0)
 
     await act(async () => buttons().find(b => b.textContent?.includes('Plan the trip'))!.click())
     expect(onOpenChat).toHaveBeenCalledExactlyOnceWith(4)
@@ -232,10 +232,10 @@ describe('Activity review', () => {
     expect(document.body.textContent).toContain('Held changes')
     expect(document.querySelector('[role="alert"]')?.textContent)
       .toBe('Could not apply: Quota exceeded.')
-    expect(labelled('Deny')).toHaveLength(2)
-    expect(labelled('Approve')).toHaveLength(0)
+    expect(labelled('拒绝')).toHaveLength(2)
+    expect(labelled('批准')).toHaveLength(0)
 
-    await act(async () => labelled('Deny')[1].click())
+    await act(async () => labelled('拒绝')[1].click())
     expect(server.decisionCalls).toEqual(['reject:2'])
   })
 
@@ -249,7 +249,7 @@ describe('Activity review', () => {
     )
     await server.resolveSubscription()
     await server.resolvePendingQuery({ entries: [entry(1), entry(3), entry(5, { chatId: 4 })] })
-    await act(async () => buttons().find(b => b.textContent?.includes('Accept changes'))!.click())
+    await act(async () => buttons().find(b => b.textContent?.includes('接受更改'))!.click())
     // Bounded by the highest held request shown, so nothing that arrived since applies with it.
     expect(acceptStagedActions).toHaveBeenCalledExactlyOnceWith(3)
   })
@@ -269,7 +269,7 @@ describe('Activity review', () => {
     expect(document.body.textContent).not.toContain('Action 3')
     expect(labelled('Save to account')).toHaveLength(1)
 
-    await act(async () => labelled('Deny')[1].click())
+    await act(async () => labelled('拒绝')[1].click())
     expect(server.decisionCalls).toEqual(['reject:2'])
   })
 

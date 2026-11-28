@@ -121,8 +121,8 @@ export default function GadgetUseView({
           )}
           <GadgetExportMenu
             gadget={gadgetOpenFailure === null ? gadget : null}
-            gadgetTitle={gadgets.find(g => g.id === selectedGadgetId)?.title ?? 'Gadget'}
-            label={snapshot ? 'Export snapshot' : undefined}
+            gadgetTitle={gadgets.find(g => g.id === selectedGadgetId)?.title ?? '应用'}
+            label={snapshot ? '导出快照' : undefined}
           />
           <span className="hidden md:inline-flex">
             <GadgetPresence

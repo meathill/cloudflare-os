@@ -10,6 +10,8 @@ import { useUiFeatureFlag } from '../FeatureFlagsContext'
 import { switchToNextUi } from '../features/ui-variant/switchToNextUi'
 import { inNativeApp } from '../features/native-app/nativeApp'
 import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_POSITIONER_STYLE } from './menuStyles'
+import { useBilling } from '../features/billing/BillingContext'
+import { formatUsd } from '../features/billing/formatUsd'
 
 export default function UserMenu({ report }: {
   /** Where the menu is, which a report filed from its Feedback item is about. Absent outside a
@@ -23,6 +25,7 @@ export default function UserMenu({ report }: {
   // (push registration, the unread badge, connect popups).
   const nextUi = useUiFeatureFlag('workshop-frontend-experimental')
   const offerNextUi = nextUi.enabled && !inNativeApp()
+  const billing = useBilling()
 
   const avatarUrl = useAvatar(authenticatedApi, currentUser?.id)
   // How many of the user's feedback reports hold a reply they have not seen: 0 while Feedback is hidden.
@@ -71,20 +74,25 @@ export default function UserMenu({ report }: {
           onClick={() => navigate({ to: '/profile' })}
           className={MENU_ITEM}
         >
-          Profile
+          个人资料
         </DropdownMenu.Item>
-        <DropdownMenu.Item
-          onClick={() => navigate({ to: '/providers' })}
-          className={MENU_ITEM}
-        >
-          Providers
-        </DropdownMenu.Item>
+        {billing && (
+          <DropdownMenu.Item
+            onClick={() => navigate({ to: '/billing' })}
+            className={MENU_ITEM}
+          >
+            余额与充值
+            {billing.summary && (
+              <span className="ml-auto pl-4 text-kumo-subtle">{formatUsd(billing.summary.balanceUsd)}</span>
+            )}
+          </DropdownMenu.Item>
+        )}
         {isAdmin && (
           <DropdownMenu.Item
             onClick={() => navigate({ to: '/admin' })}
             className={MENU_ITEM}
           >
-            Admin
+            管理后台
           </DropdownMenu.Item>
         )}
         {offerNextUi && (
@@ -115,7 +123,7 @@ export default function UserMenu({ report }: {
           onClick={logout}
           className={MENU_ITEM_DANGER}
         >
-          Sign out
+          退出登录
         </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu>
