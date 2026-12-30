@@ -655,6 +655,19 @@ describe("ChatComposer", () => {
       await Promise.resolve();
     });
 
+    it("下架模型阻止发送，保留草稿并提示重选", async () => {
+      const onSend = vi.fn<ComposerProps["onSend"]>();
+      mountRoot();
+      await render({ onSend, isAgentActive: false, selectedModel: { id: "glm-5.2" } });
+      await typeText(textarea(), "需要润色");
+      await pressEnter();
+      expect(onSend).not.toHaveBeenCalled();
+      expect(textarea().value).toBe("需要润色");
+      expect(testState.addToast).toHaveBeenCalledWith(expect.objectContaining({
+        title: "该模型已下架，请重新选择模型",
+      }));
+    });
+
     it("steers on Enter, and keeps Stop disabled while the steer sends", async () => {
       let finishSend: (() => void) | undefined;
       const onSend = vi.fn<ComposerProps["onSend"]>(

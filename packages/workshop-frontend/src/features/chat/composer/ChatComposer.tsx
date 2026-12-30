@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { RETIRED_GO_MODELS } from "@gadgets/workshop-shared/opencode-go";
 import { DropdownMenu, useKumoToastManager } from "@cloudflare/kumo";
 import { Brain, DotsThree, File as FileIcon } from "@phosphor-icons/react";
 import { RpcStub } from "capnweb";
@@ -581,6 +582,11 @@ export const ChatComposer = ({
     const hasFailedAttachment = attachmentsSnapshot.some((attachment) => attachment.uploadState === "error");
 
     if (!draft.text.trim() && !draft.command && readyAttachments.length === 0) return;
+    if (selectedModel && Object.hasOwn(RETIRED_GO_MODELS, selectedModel.id) &&
+        !models.some(model => model.id === selectedModel.id)) {
+      toasts.add({ title: "该模型已下架，请重新选择模型", variant: "error" });
+      return;
+    }
     if (hasUploadingAttachment) {
       toasts.add({ title: "请等待附件上传完成", variant: "error" });
       return;

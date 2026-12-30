@@ -350,7 +350,23 @@ describe('persistSelectedModel', () => {
 describe('getStoredSelectedModel defaults', () => {
   const GEMINI: AiChatAuthorInfo = { type: 'agent', id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash' }
 
-  it('默认优先使用已配置的 Gemini 3.8 Flash', () => {
+  const HELIUM: AiChatAuthorInfo = { type: 'agent', id: 'gemini-helium', name: 'Gemini Helium' }
+
+  it('新用户优先 Helium，尊重用户偏好与无智能体设置', () => {
+    const models = [OPUS, GEMINI, HELIUM]
+    expect(getStoredSelectedModel('alice', models)).toBe(HELIUM.id)
+    localStorage.setItem('lastSelectedModel:alice', GEMINI.id)
+    expect(getStoredSelectedModel('alice', models)).toBe(GEMINI.id)
+    localStorage.setItem('lastSelectedModel:alice', NO_AGENT_OPTION_VALUE)
+    expect(getStoredSelectedModel('alice', models)).toBeNull()
+  })
+
+  it('旧偏好中的下架型号交给输入框提示重选，不能自动切到付费模型', () => {
+    localStorage.setItem('lastSelectedModel:alice', 'glm-5.2')
+    expect(getStoredSelectedModel('alice', [HELIUM])).toBe('glm-5.2')
+  })
+
+  it('缺少 Helium 时优先使用可用的 Gemini 3.8 Flash', () => {
     expect(getStoredSelectedModel('alice', [OPUS, GEMINI])).toBe(GEMINI.id)
   })
 

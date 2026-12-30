@@ -1,5 +1,6 @@
 import type { RpcStub } from "capnweb";
 import type { AiChatAuthorInfo, AuthenticatedApi, ChatMode } from "@gadgets/workshop-shared/api";
+import { RETIRED_GO_MODELS } from "@gadgets/workshop-shared/opencode-go";
 import { logRpcFailure } from "./rpcErrors";
 
 // This browser's copy of the user's preferred model, which lets a picker start on it without
@@ -111,7 +112,7 @@ export function cacheModels(userId: string | undefined, models: AiChatAuthorInfo
   if (userId !== undefined) cachedModels = { userId, models };
 }
 
-const DEFAULT_MODEL_ID = "gemini-3.8-flash";
+const DEFAULT_MODEL_ID = "gemini-helium";
 
 /** Sentinel used for UI values and localStorage so an explicit null choice can persist. */
 export const NO_AGENT_OPTION_VALUE = "__gadgets_no_agent__";
@@ -127,12 +128,15 @@ export function getStoredSelectedModel(
     return null;
   }
 
-  if (storedModel && models.some((model) => model.id === storedModel)) {
+  if (storedModel && (Object.hasOwn(RETIRED_GO_MODELS, storedModel) ||
+      models.some((model) => model.id === storedModel))) {
     return storedModel;
   }
 
   // Default: the deployment's default model if offered, else the first, or null if none are.
-  return models.find((model) => model.id === DEFAULT_MODEL_ID)?.id ?? models[0]?.id ?? null;
+  return models.find((model) => model.id === DEFAULT_MODEL_ID)?.id
+      ?? models.find((model) => model.id === "gemini-3.8-flash")?.id
+      ?? models[0]?.id ?? null;
 }
 
 /**

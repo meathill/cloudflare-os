@@ -80,7 +80,7 @@ describe('ModelPricingTable', () => {
     expect(document.body.textContent).toContain('—')
   })
 
-  it('merges non-Gemini / non-OpenAI providers into one group', async () => {
+  it('separates Go channel prices from the provider list', async () => {
     vi.mocked(api.getModelPricing).mockResolvedValueOnce([
       ...PRICING,
       {
@@ -99,9 +99,22 @@ describe('ModelPricingTable', () => {
     await render()
 
     const headings = Array.from(container.querySelectorAll('h4')).map((h) => h.textContent)
-    expect(headings).toEqual(['Google', 'OpenAI', '其他模型'])
+    expect(headings).toEqual(['Google', 'OpenAI', '其他模型', 'OpenCode Go'])
     expect(document.body.textContent).toContain('Kimi K2')
     expect(document.body.textContent).toContain('GLM 5.3')
+  })
+
+  it('标出 DeepSeek 的普通单价与高峰倍率，不重复计算倍率', async () => {
+    vi.mocked(api.getModelPricing).mockResolvedValueOnce([{
+      provider: 'opencode-go', id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash',
+      price: { input: 0.3, output: 1.2, cacheRead: 0.006, cacheWrite: 0 },
+      peak: { base: { input: 0.15, output: 0.6, cacheRead: 0.003, cacheWrite: 0 },
+        hours: [[1, 4], [6, 10]], factor: 2 },
+    }])
+    await render()
+    expect(document.body.textContent).toContain('周一至周五 01:00–04:00、06:00–10:00 UTC')
+    expect(document.body.textContent).toContain('2 倍')
+    expect(document.body.textContent).toContain('0.15')
   })
 
   it('shows the long-context tier note under the model row', async () => {
@@ -122,9 +135,10 @@ describe('ModelPricingTable', () => {
     await render()
 
     expect(document.body.textContent).toContain(
-      '以上为各模型官方参考单价；扣费 = 计费 Tokens × 单价。')
+      'OpenCode Go 按渠道价计费，其他模型按服务商价格计费。')
     const links = Array.from(document.body.querySelectorAll('a')).map((a) => a.href)
     expect(links).toContain('https://ai.google.dev/gemini-api/docs/pricing')
     expect(links).toContain('https://developers.openai.com/api/docs/pricing')
+    expect(links).toContain('https://opencode.ai/inference/go/v1/models')
   })
 })
