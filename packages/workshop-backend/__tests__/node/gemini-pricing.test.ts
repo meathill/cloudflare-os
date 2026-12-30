@@ -50,6 +50,24 @@ describe("gemini-pricing", () => {
     assert.equal(cost2027.cacheRead, 0.15);
   });
 
+  it("独立定价的型号不匹配 3.8 Flash 的限时折扣", () => {
+    for (const at of [new Date("2026-12-30"), new Date("2027-01-02")]) {
+      for (const [id, input, output, cacheRead] of [
+        ["gemini-helium", 1.5, 7.5, 0.075],
+        ["gemini-4-neon", 3, 15, 0.15],
+        ["gemini-3.5-flash-lite", 0.3, 2.5, 0.03],
+        ["gemini-3.5-flash", 1.5, 9, 0.15],
+      ] as const) {
+        assert.deepEqual(googlePriceSchedule(id, at), {
+          current: { input, output, cacheRead, cacheWrite: 0 },
+        });
+      }
+    }
+    assert.deepEqual(getGoogleModelCost("gemini-3.1-pro-preview").tiers?.[0], {
+      inputTokensAbove: 200000, input: 4, output: 18, cacheRead: 0.4, cacheWrite: 0,
+    });
+  });
+
   it("calculates Gemini 2.5 Flash rates correctly", () => {
     const cost = getGoogleModelCost("gemini-2.5-flash");
     assert.deepEqual(cost, {

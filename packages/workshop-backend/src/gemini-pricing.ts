@@ -34,10 +34,14 @@ const FLASH_PERIODS: PricePeriod[] = [
 
 // 按声明顺序第一条匹配的规则生效，所以前缀互含时要把更具体的型号放前面。
 const GOOGLE_PRICES: GooglePriceRule[] = [
-  // Gemini 4 Hydrogen：全窗口统一价。
+  // Helium 和 Hydrogen 全窗口统一价，缓存价不参与旧 Flash 的跨年切换。
   {
-    match: normalized => normalized.includes("gemini-4-hydrogen"),
+    match: normalized => normalized.includes("gemini-4-hydrogen") || normalized.includes("gemini-helium"),
     periods: [{ cost: { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: 0 } }],
+  },
+  {
+    match: normalized => normalized.includes("gemini-4-neon"),
+    periods: [{ cost: { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 } }],
   },
 
   // Gemini 4 Argon / Carbon：2026-12-01 00:00 UTC 前 2/10/0.10，之后 4/20/0.20。
@@ -51,20 +55,25 @@ const GOOGLE_PRICES: GooglePriceRule[] = [
     ],
   },
 
-  // Gemini 3.8 / 3.7 / 3.6 / 3.5 Flash：走 FLASH_PERIODS 的半价→标准价切换。
+  // 3.5 不在 3.6–3.8 Flash 的跨年优惠范围内。
   {
     match: normalized =>
       normalized.includes("gemini-3.8-flash") ||
       normalized.includes("gemini-3.6-flash") ||
-      normalized.includes("gemini-3.7-flash") ||
-      normalized.includes("gemini-3.5-flash"),
+      normalized.includes("gemini-3.7-flash"),
     periods: FLASH_PERIODS,
   },
 
-  // Gemini 2.5 Flash Lite / 3.5 Flash Lite（3.5-flash-lite 会先命中上面的 3.x Flash 规则）。
   {
-    match: normalized =>
-      normalized.includes("gemini-2.5-flash-lite") || normalized.includes("gemini-3.5-flash-lite"),
+    match: normalized => normalized.includes("gemini-3.5-flash-lite"),
+    periods: [{ cost: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 } }],
+  },
+  {
+    match: normalized => normalized.includes("gemini-3.5-flash"),
+    periods: [{ cost: { input: 1.5, output: 9, cacheRead: 0.15, cacheWrite: 0 } }],
+  },
+  {
+    match: normalized => normalized.includes("gemini-2.5-flash-lite"),
     periods: [{ cost: { input: 0.1, output: 0.4, cacheRead: 0.01, cacheWrite: 0 } }],
   },
 
@@ -75,10 +84,18 @@ const GOOGLE_PRICES: GooglePriceRule[] = [
     periods: [{ cost: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 } }],
   },
 
-  // Gemini Pro 系列 (2.5 Pro / 3.1 Pro，区分 200k 梯队)。
+  // 两代 Pro 都以 200k 为界，但单价不同。
   {
-    match: normalized =>
-      normalized.includes("gemini-2.5-pro") || normalized.includes("gemini-3.1-pro"),
+    match: normalized => normalized.includes("gemini-3.1-pro"),
+    periods: [{
+      cost: {
+        input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0,
+        tiers: [{ inputTokensAbove: 200_000, input: 4, output: 18, cacheRead: 0.4, cacheWrite: 0 }],
+      },
+    }],
+  },
+  {
+    match: normalized => normalized.includes("gemini-2.5-pro"),
     periods: [{
       cost: {
         input: 1.25,

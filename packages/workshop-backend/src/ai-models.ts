@@ -46,6 +46,8 @@ import {
   estimateSharedHeadTokens, hasGpt56PromptCaching, splitSystemPrompt,
 } from "./system-prompt-blocks.js";
 import { getGoogleModelCost, googlePriceSchedule } from "./gemini-pricing.js";
+import { getGoModel, goPricing, RETIRED_GO_MODELS } from "@gadgets/workshop-shared/opencode-go";
+import { openCodeGoModel } from "./opencode-go.js";
 import { LEGACY_WORKERS_MODELS } from "./legacy-workers-models.js";
 import type { BillingChargeResult, BillingUsageSource } from "@gadgets/workshop-shared/billing";
 import {
@@ -104,7 +106,9 @@ const BILLING_SOURCES: Record<GatewayMetadataContext["source"], BillingUsageSour
 // Token 数。BYOK 的请求由用户自己的 Cloudflare 账户付费，不再计一次。
 function withBilling(env: Cloudflare.Env, config: AiModelConfig, initiator: AiChatAuthorInfo,
                      options: ModelRoutingOptions, handle: ModelHandle): ModelHandle {
-  let payer = billingEnabled(env) && !options.userGateway ? billingPayer(initiator) : undefined;
+  // Go 始终直连部署密钥，即使用户另外配置了 Cloudflare 网关。
+  const viaUserGateway = options.userGateway && config.provider !== "opencode-go";
+  let payer = billingEnabled(env) && !viaUserGateway ? billingPayer(initiator) : undefined;
   if (!payer) return handle;
   let source = BILLING_SOURCES[options.metadata?.source ?? "chat"];
   let stream = handle.stream;
@@ -243,89 +247,33 @@ const ZERO_COST: ModelCost = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 
 const AUTO_ROUTER_COST: ModelCost = { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 };
 
 // pi's builtin catalogs, by provider. Import per-provider, not providers/all.
-// 有缘心之助：Vertex 上实测可用的模型（2026-11-28，meathill 项目 global 区域）。解锁
-// gemini-4-carbon/neon（需要更高结算等级）后把 id 加进来即可。
-const VERTEX_ENABLED_MODEL_IDS = [
-    "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.1-pro-preview"] as const;
-
 const CATALOGS: Partial<Record<AiModelProvider, Record<string, Model<Api>>>> = {
   anthropic: ANTHROPIC_MODELS,
   openai: OPENAI_MODELS,
   google: GOOGLE_MODELS,
   cloudflare: { ...LEGACY_WORKERS_MODELS, ...CLOUDFLARE_WORKERS_AI_MODELS },
-  // 有缘心之助：Vertex 目录取 pi 的全量，但只暴露白名单里的模型。
-  "google-vertex": Object.fromEntries(
-      VERTEX_ENABLED_MODEL_IDS.map(id => [id, GOOGLE_VERTEX_MODELS[id]])
-          .filter(([, model]) => model !== undefined)),
+  // Vertex 的原生协议与 AI Studio 一致。pi 暂时只在 Google 目录中收录 Helium。
+  "google-vertex": Object.fromEntries(Object.entries({
+    "gemini-helium": GOOGLE_MODELS["gemini-helium"],
+    ...GOOGLE_VERTEX_MODELS,
+  }).filter(([id]) => Object.hasOwn(SUGGESTED_MODELS["google-vertex"], id))),
 };
-
-/**
- * 有缘心之助：OpenCode Go 上提供的模型，计价按各厂商官方价（每百万 Tokens，美元），而不是 Go 的订阅价。
- * 来源：models.dev 中各厂商自己的条目（2026-11-13）。DeepSeek 官方分峰谷价，这里取峰时价（偏保守）；
- * MiniMax M3.1 Flash 在 models.dev 的 MiniMax 条目里尚无，取 Go 价目表（Go 对未议价模型按厂商原价）。
- */
-export const OPENCODE_GO_MODELS: Record<string, {
-  cost: Model<Api>["cost"]; input: Model<Api>["input"]; thinkingFormat?: "deepseek";
-}> = {
-  "deepseek-v4.1-flash": {
-    cost: { input: 0.3, output: 1.2, cacheRead: 0.006, cacheWrite: 0 }, input: ["text", "image"],
-    thinkingFormat: "deepseek",
-  },
-  "glm-5.3-flash": { cost: { input: 0.15, output: 0.5, cacheRead: 0.03, cacheWrite: 0 }, input: ["text", "image"] },
-  "qwen3.8-flash": { cost: { input: 0.15, output: 0.47, cacheRead: 0.016, cacheWrite: 0.2 }, input: ["text", "image"] },
-  "mimo-v2.6-flash": { cost: { input: 0.14, output: 0.28, cacheRead: 0.0028, cacheWrite: 0 }, input: ["text", "image"] },
-  "minimax-m3.1-flash": { cost: { input: 0.15, output: 0.6, cacheRead: 0.015, cacheWrite: 0 }, input: ["text", "image"] },
-  "kimi-k2.7-code": { cost: { input: 0.95, output: 4, cacheRead: 0.19, cacheWrite: 0 }, input: ["text", "image"] },
-  "glm-5.3": { cost: { input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0 }, input: ["text"] },
-  "glm-5.2": { cost: { input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0 }, input: ["text"] },
-};
-
-/** OpenCode Go 的 OpenAI 兼容端点（chat/completions）。 */
-export const OPENCODE_GO_BASE_URL = "https://opencode.ai/inference/go/openai/v1";
-
-/** Go 要求客户端用自己的 User-Agent 标明身份。 */
-export const OPENCODE_GO_USER_AGENT = "jianjian-writer/1.0";
-
-// OpenCode Go 上一个模型的 pi 描述（没有价目的模型没有描述，也就不能运行）。
-function openCodeGoModel(modelId: string): Model<"openai-completions"> | undefined {
-  let entry = Object.hasOwn(OPENCODE_GO_MODELS, modelId) ? OPENCODE_GO_MODELS[modelId] : undefined;
-  if (!entry) return undefined;
-  let suggested = SUGGESTED_MODELS["opencode-go"][modelId];
-  return {
-    id: modelId,
-    name: suggested?.name ?? modelId,
-    api: "openai-completions",
-    provider: "opencode-go",
-    baseUrl: OPENCODE_GO_BASE_URL,
-    reasoning: true,
-    input: entry.input,
-    cost: entry.cost,
-    contextWindow: suggested?.contextWindow ?? 128_000,
-    maxTokens: suggested?.outputLimit ?? 32_768,
-    compat: {
-      supportsStore: false,
-      supportsDeveloperRole: false,
-      supportsStrictMode: true,
-      supportsLongCacheRetention: false,
-      ...(entry.thinkingFormat
-          ? { thinkingFormat: entry.thinkingFormat, requiresReasoningContentOnAssistantMessages: true }
-          : {}),
-    },
-  };
-}
 
 // Go 直连：部署的 OPENCODE_API_KEY 鉴权；x-opencode-session 用 chat 的会话亲和，Go 据此路由与缓存。
 function getModelViaOpenCodeGo(env: Cloudflare.Env, config: AiModelConfig,
                                sessionAffinity: string | undefined): ModelHandle {
   if (!env.OPENCODE_API_KEY) throw new Error("此部署没有配置 OpenCode Go（OPENCODE_API_KEY）。");
+  if (Object.hasOwn(RETIRED_GO_MODELS, config.model)) {
+    throw new Error(`OpenCode Go 已下架 ${config.model}，请重新选择模型。`);
+  }
   let model = openCodeGoModel(config.model);
-  if (!model) throw new Error(`OpenCode Go 模型 ${config.model} 没有官方价，不能按量计费。`);
+  if (!model) throw new Error(`OpenCode Go 模型 ${config.model} 没有渠道价，不能按量计费。`);
   return makeHandle({
     model: { ...model, ...modelTokenWindow(config, model) },
     apiKey: env.OPENCODE_API_KEY,
     headers: {
-      "User-Agent": OPENCODE_GO_USER_AGENT,
-      ...(sessionAffinity ? { "x-opencode-session": sessionAffinity } : {}),
+      "User-Agent": "jianjian-writer/1.0",
+      "x-opencode-session": sessionAffinity ?? crypto.randomUUID(),
     },
     sessionAffinity,
     reasoning: config.reasoning,
@@ -417,11 +365,11 @@ function modelTokenWindow(config: AiModelConfig, catalog: CatalogEntry | undefin
 
 /**
  * 有缘心之助：一个部署模型现在的官方参考单价（USD/百万 Tokens），供价格页展示。Google 走时段
- * 价目表（带已公布的下一次调价），OpenCode Go 走厂商价目表，其余取模型自己的目录条目——
+ * 价目表（带已公布的下一次调价），OpenCode Go 走渠道价目表，其余取模型自己的目录条目——
  * behavesLike 借来的条目没有 cost，不会误报借来模型的价格。没有官方价的返回 undefined。
  */
 export function modelPricing(config: AiModelConfig, now: Date)
-    : Pick<ModelPricing, "price" | "nextPrice"> | undefined {
+    : Pick<ModelPricing, "price" | "nextPrice" | "peak"> | undefined {
   // Vertex 与 AI Studio 两条线的 Gemini 同一套时段价目。
   if (config.provider === "google" || config.provider === "google-vertex") {
     let { current, next } = googlePriceSchedule(config.model, now);
@@ -432,9 +380,13 @@ export function modelPricing(config: AiModelConfig, now: Date)
       }),
     };
   }
-  let cost = config.provider === "opencode-go"
-      ? (Object.hasOwn(OPENCODE_GO_MODELS, config.model) ? OPENCODE_GO_MODELS[config.model].cost : undefined)
-      : gatewayCatalogModel(config)?.cost;
+  if (config.provider === "opencode-go") {
+    const entry = getGoModel(config.model);
+    if (!entry) return undefined;
+    const { cost, peak } = goPricing(entry, now);
+    return { price: toModelPrice(cost), ...(peak && { peak }) };
+  }
+  let cost = gatewayCatalogModel(config)?.cost;
   return cost && { price: toModelPrice(cost) };
 }
 
@@ -612,7 +564,7 @@ export function gatewayReasoningLevels(
 //   passed; effort selection also makes pi request encrypted reasoning content, which -- with
 //   pi's unconditional `store: false` -- keeps requests stateless (ZDR) with reasoning carried
 //   between tool steps.
-// - Gemini 3.8 Flash：默认 low，控制长任务的推理耗时。
+// - Gemini Helium 和 3.8 Flash：默认 low，控制长任务的推理耗时。
 // - Everything else: nothing, which leaves the provider's defaults.
 function builtInReasoning(model: Model<Api>): BuiltInReasoning {
   if (!model.reasoning) return null;
@@ -623,7 +575,8 @@ function builtInReasoning(model: Model<Api>): BuiltInReasoning {
     case "openai-responses":
       return clampThinkingLevel(model, "medium");
     case "google-generative-ai":
-      return model.id === "gemini-3.8-flash" ? clampThinkingLevel(model, "low") : null;
+      return model.id === "gemini-helium" || model.id === "gemini-3.8-flash"
+          ? clampThinkingLevel(model, "low") : null;
     default:
       return null;
   }
@@ -732,6 +685,13 @@ function makeHandle(args: HandleArgs): ModelHandle {
     model: args.model,
     aiGatewayLogRoute: args.aiGatewayLogRoute,
     stream: (model, context, { thinking = true, ...options } = {}) => {
+      // 一个会话可能复用同一个 handle 跨越调价点。每次请求独立取价，流式返回时不再改价。
+      if (model.provider === "opencode-go") {
+        const entry = getGoModel(model.id);
+        if (entry) model = { ...model, cost: goPricing(entry, new Date()).cost };
+      } else if (model.api === "google-generative-ai") {
+        model = { ...model, cost: getGoogleModelCost(model.id) };
+      }
       // Never let a failed request read a previous request's response metadata, or leave the
       // previous request to be resent in its place.
       handle.lastResponse = undefined;

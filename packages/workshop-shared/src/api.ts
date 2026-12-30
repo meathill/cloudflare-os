@@ -33,6 +33,7 @@ import type { GadgetFocus, UiModule } from "./gadget-ui.js";
 
 export { MAX_FOCUS_ANCHOR_LENGTH, MAX_FOCUS_CONTEXT_LENGTH, MAX_FOCUS_LABEL_LENGTH } from "./gadget-ui.js";
 export type { GadgetFocus, UiModule };
+import { OPENCODE_GO_MODELS, RETIRED_GO_MODELS } from "./opencode-go.js";
 import type { GatekeeperAppSurface } from "./gatekeeper.js";
 import type {
   BillingAccountInfo, BillingLedgerEntry, BillingLedgerQuery, BillingPlan, BillingSummary,
@@ -5847,6 +5848,7 @@ const SUGGESTED_MODEL_CATALOG = {
     },
   },
   "google": {
+    "gemini-helium": {name: "Gemini Helium", contextWindow: 1048576, outputLimit: 65536},
     "gemini-4-neon": {name: "Gemini 4 Neon", contextWindow: 1048576},
     "gemini-3.8-flash": {name: "Gemini 3.8 Flash", contextWindow: 1048576},
     "gemini-4-hydrogen": {name: "Gemini 4 Hydrogen", contextWindow: 1048576},
@@ -5854,9 +5856,10 @@ const SUGGESTED_MODEL_CATALOG = {
     "gemini-4-carbon": {name: "Gemini 4 Carbon", contextWindow: 1048576},
     "gemini-3.6-flash": {name: "Gemini 3.6 Flash", contextWindow: 1048576, hidden: true},
   },
-  // 有缘心之助：Vertex AI 上实测可用的模型（2026-11-28，meathill 项目 global 区域）。
+  // 有缘心之助：Vertex AI 的 global 区域目录，具体权限由部署项目决定。
   // gemini-4-carbon/neon 需要更高结算等级（403），解锁后再加。
   "google-vertex": {
+    "gemini-helium": {name: "Gemini Helium (Vertex)", contextWindow: 1048576, outputLimit: 65536},
     "gemini-4-hydrogen": {name: "Gemini 4 Hydrogen (Vertex)", contextWindow: 1048576},
     "gemini-3.8-flash": {name: "Gemini 3.8 Flash (Vertex)", contextWindow: 1048576},
     "gemini-3.5-flash": {name: "Gemini 3.5 Flash (Vertex)", contextWindow: 1048576},
@@ -5867,16 +5870,7 @@ const SUGGESTED_MODEL_CATALOG = {
   "ollama": {
   },
   // 有缘心之助：便宜的开放模型，经 OpenCode Go 提供。首个是该服务商的默认模型。
-  "opencode-go": {
-    "deepseek-v4.1-flash": {name: "DeepSeek V4.1 Flash", contextWindow: 1000000, outputLimit: 384000},
-    "glm-5.3-flash": {name: "GLM 5.3 Flash", contextWindow: 1000000, outputLimit: 131072},
-    "qwen3.8-flash": {name: "Qwen3.8 Flash", contextWindow: 1000000, outputLimit: 131072},
-    "mimo-v2.6-flash": {name: "MiMo V2.6 Flash", contextWindow: 1048576, outputLimit: 131072},
-    "minimax-m3.1-flash": {name: "MiniMax M3.1 Flash", contextWindow: 1000000, outputLimit: 512000},
-    "kimi-k2.7-code": {name: "Kimi K2.7 Code", contextWindow: 262144, outputLimit: 262144},
-    "glm-5.3": {name: "GLM 5.3", contextWindow: 1000000, outputLimit: 131072},
-    "glm-5.2": {name: "GLM 5.2", contextWindow: 1000000, outputLimit: 131072},
-  },
+  "opencode-go": { ...OPENCODE_GO_MODELS, ...RETIRED_GO_MODELS },
 } satisfies Record<AiModelProvider, Record<string, SuggestedModel>>;
 
 /**
@@ -5945,6 +5939,8 @@ export type ModelPricing = {
 
   /** The model's current official unit prices. */
   price: ModelPrice;
+
+  peak?: { base: ModelPrice; hours: [number, number][]; factor: number };
 
   /**
    * The next announced price change, when the provider has published one: `from` is the UTC

@@ -48,7 +48,13 @@ export const LEGACY_WORKERS_MODELS: Record<string, Model<"openai-completions">> 
     maxTokens: 256_000,
     cost: { input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0 },
     thinkingLevelMap: {
-      off: "none", minimal: null, low: null, medium: null, high: "high", xhigh: null, max: "max",
+      off: "none",
+      minimal: null,
+      low: null,
+      medium: null,
+      high: "high",
+      xhigh: null,
+      max: "max",
     },
   },
   "@cf/zai-org/glm-5.3-flash": {
@@ -60,7 +66,13 @@ export const LEGACY_WORKERS_MODELS: Record<string, Model<"openai-completions">> 
     maxTokens: 1_048_576,
     cost: { input: 0.15, output: 0.5, cacheRead: 0.03, cacheWrite: 0 },
     thinkingLevelMap: {
-      off: null, minimal: null, low: "low", medium: null, high: "high", xhigh: null, max: "max",
+      off: null,
+      minimal: null,
+      low: "low",
+      medium: null,
+      high: "high",
+      xhigh: null,
+      max: "max",
     },
   },
 };

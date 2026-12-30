@@ -291,6 +291,17 @@ describe("GatewayModels", () => {
     expect(models.list("language")[0]?.id).toBe("@cf/test/added");
   });
 
+  it("旧的启用设置不能把下架型号重新放进列表，Fast 可按需启用", () => {
+    const models = gatewayModels({ modelModes: {
+      "glm-5.2": "enabled", "glm-5.3-fast": "enabled",
+    } }, "opencode-go");
+    expect(models.get("glm-5.2")?.mode).toBe("hidden");
+    expect(ids(models.list("language"))).not.toContain("kimi-k2.7-code");
+    expect(ids(models.list("language"))).toContain("glm-5.3-fast");
+    expect(ids(models.list("language"))).toContain("glm-5.4");
+    expect(models.resolve("kimi-k2.7-code")?.profile.name).toBe("Kimi K2.7 Code");
+  });
+
   it("puts the default model wherever the provider order leads", () => {
     const providers = "cloudflare-auto-router,cloudflare";
     expect(gatewayModels({}, providers).list("language")[0]?.id).toBe(AUTO_ROUTER_MODEL_ID);

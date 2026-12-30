@@ -3,6 +3,7 @@ import {
   AutoRouterPool, GatewayModel, GatewayModelMode, ModelKind, ReasoningLevel,
   SUGGESTED_MODELS, modelKind,
 } from "@gadgets/workshop-shared/api";
+import { RETIRED_GO_MODELS } from "@gadgets/workshop-shared/opencode-go";
 import { readAdminConfig } from "./admin-config.js";
 import type { AdminConfig } from "./storage-schema/admin-settings-storage.js";
 import type { UserAiModelRecord } from "./storage-schema/user-storage.js";
@@ -32,7 +33,7 @@ const GATEWAY_PROVIDERS: ReadonlySet<string> = new Set<AiModelProvider>([
 
 /**
  * The providers a model may be added under: the gateway's, less Auto Router's, which has one, and
- * OpenCode Go's, whose models are priced from a fixed table of vendor prices (OPENCODE_GO_MODELS),
+ * OpenCode Go's, whose models are priced at channel rates,
  * and Google Vertex's, whose Google credentials belong to the deployment (Cloudflare BYOK), so a
  * user-added model would ride the deployment's GCP billing.
  */
@@ -257,6 +258,8 @@ export class GatewayModels {
       // Object.hasOwn, so that an ID like "constructor" does not find an inherited mode.
       let mode = Object.hasOwn(config.modelModes, model.id)
           ? config.modelModes[model.id] : defaultMode;
+      if (model.provider === "opencode-go" && Object.hasOwn(RETIRED_GO_MODELS, model.id)
+          && mode === "enabled") mode = "hidden";
       let settings = Object.hasOwn(config.modelSettings, model.id)
           ? config.modelSettings[model.id] : undefined;
       this.#byId.set(

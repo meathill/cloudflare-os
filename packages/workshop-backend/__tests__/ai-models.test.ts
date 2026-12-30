@@ -263,6 +263,31 @@ describe("getModel AI Gateway routing", () => {
     expect(googleRequest.headers.get("x-goog-api-key")).toBeNull();
   }, 15000);
 
+  it.each([
+    ["minimax-m3", "anthropic/v1/messages"],
+    ["qwen3.8-flash", "anthropic/v1/messages"],
+    ["glm-5.4", "openai/v1/chat/completions"],
+    ["kimi-k3.1-pro", "openai/v1/chat/completions"],
+  ])("OpenCode Go 按目录协议请求 %s", async (model, path) => {
+    const handle = getModel(env({ OPENCODE_API_KEY: "go-key" }),
+        { provider: "opencode-go", model, apiToken: "" }, INITIATOR, { sessionAffinity: "chat-42" });
+    const request = await captureRequest(handle);
+    expect(urlWithoutQuery(request.url)).toBe("https://opencode.ai/inference/go/" + path);
+    expect(request.headers.get("x-opencode-session")).toBe("chat-42");
+    expect(request.headers.get("user-agent")).toContain("jianjian-writer");
+    expect(JSON.parse(request.body).model).toBe(model);
+  });
+
+  it("Vertex Helium 走 global，保留原生工具调用与推理能力", async () => {
+    const handle = getModel(env({ GCP_VERTEX_PROJECT: "vertex-project" }),
+        { provider: "google-vertex", model: "gemini-helium", apiToken: "" }, INITIATOR);
+    expect(handle.model.compat).toMatchObject({ thinkingConfig: "level", requiresToolCallId: true });
+    const request = await captureRequest(handle);
+    expect(request.url).toContain("/google-vertex-ai/v1/projects/vertex-project/locations/global/" +
+        "publishers/google/models/gemini-helium:streamGenerateContent");
+    expect(JSON.parse(request.body).generationConfig.thinkingConfig.thinkingLevel).toBe("LOW");
+  });
+
   it("routes Workers AI through the platform gateway like every other provider", async () => {
     const handle = getModel(env(), WORKERS_AI_CONFIG, INITIATOR,
         { sessionAffinity: "session-a" });
@@ -1303,6 +1328,8 @@ describe("gateway model reasoning levels", () => {
     ["openai", "gpt-5.6-sol", "medium"],
     ["openai", "gpt-5.6-luna", "medium"],
     ["openai", "gpt-5.6-terra", "medium"],
+    ["google", "gemini-helium", "low"],
+    ["google-vertex", "gemini-helium", "low"],
     ["google", "gemini-4-neon", null],
     ["google", "gemini-3.6-flash", null],
     ["cloudflare", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", null],
@@ -1334,6 +1361,18 @@ describe("gateway model reasoning levels", () => {
     ["opencode-go", "kimi-k2.7-code", null],
     ["opencode-go", "glm-5.3", null],
     ["opencode-go", "glm-5.2", null],
+    ["opencode-go", "deepseek-v4-pro", null],
+    ["opencode-go", "glm-5.4", null],
+    ["opencode-go", "kimi-k3", null],
+    ["opencode-go", "kimi-k3.1-pro", null],
+    ["opencode-go", "mimo-v2.6-pro", null],
+    ["opencode-go", "minimax-m3", null],
+    ["opencode-go", "hy4", null],
+    ["opencode-go", "hy4-flash", null],
+    ["opencode-go", "longcat-2.5", null],
+    ["opencode-go", "deepseek-v4.1-flash-fast", null],
+    ["opencode-go", "glm-5.3-fast", null],
+    ["opencode-go", "kimi-k3.1-pro-fast", null],
   ];
   it.each(BUILT_IN)("says what %s model %s is asked for while no level is set",
       (provider, model, builtIn) => {

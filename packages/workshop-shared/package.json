@@ -43,6 +43,10 @@
       "types": "./src/limits.ts",
       "import": "./src/limits.ts"
     },
+    "./opencode-go": {
+      "types": "./src/opencode-go.ts",
+      "import": "./src/opencode-go.ts"
+    },
     "./billing": {
       "types": "./src/billing.ts",
       "import": "./src/billing.ts"

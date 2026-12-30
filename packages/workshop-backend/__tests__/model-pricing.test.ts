@@ -38,6 +38,8 @@ const OFFERED: [AiModelProvider, string][] = [
   ["openai", "gpt-6.2-astra"],
   ["openai", "gpt-6.3-astra"],
   ["openai", "gpt-6-luna"],
+  ["google", "gemini-helium"],
+  ["google-vertex", "gemini-helium"],
   ["google", "gemini-3.8-flash"],
   ["google", "gemini-4-hydrogen"],
   ["google", "gemini-4-argon"],
@@ -55,6 +57,10 @@ describe("模型目录计费", () => {
       for (const [id, spec] of Object.entries(models)) {
         // 判断型模型没有输出 token，只有输入单价。
         if (spec.kind === "decision") continue;
+        if (provider === "opencode-go" && ["kimi-k2.7-code", "glm-5.2"].includes(id)) {
+          expect(spec.hidden).toBe(true);
+          continue;
+        }
         const where = `${provider}/${id}`;
         expect(cost(provider as AiModelProvider, id).input, `${where} 输入单价`).toBeGreaterThan(0);
         expect(cost(provider as AiModelProvider, id).output, `${where} 输出单价`).toBeGreaterThan(0);
@@ -105,7 +111,22 @@ describe("modelPricing 官方参考价", () => {
     });
   });
 
-  it("prices an OpenCode Go model from the vendor table", () => {
+  it("GPT-6.3 Astra 长短上下文和缓存与运行时一致", () => {
+    const pricing = modelPricing(config("openai", "gpt-6.3-astra"), at)!;
+    expect(pricing.price).toEqual({
+      input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10,
+      longContext: { inputTokensAbove: 272000, input: 16, output: 60, cacheRead: 0.8, cacheWrite: 20 },
+    });
+    expect(cost("openai", "gpt-6.3-astra").tiers?.[0]).toEqual(pricing.price.longContext);
+  });
+
+  it.each(["google", "google-vertex"] as const)("Helium 不继承 Flash 优惠价 %s", provider => {
+    const price = { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: 0 };
+    expect(modelPricing(config(provider, "gemini-helium"), at)).toEqual({ price });
+    expect(cost(provider, "gemini-helium")).toEqual(price);
+  });
+
+  it("prices an OpenCode Go model from the channel table", () => {
     expect(modelPricing(config("opencode-go", "glm-5.3"), at)).toEqual({
       price: { input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0 },
     });
